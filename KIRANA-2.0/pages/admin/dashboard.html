@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Kirana 2.0</title>
+  
+  <style>
+    /* ============================================================
+       KIRANA 2.0 - ADMIN DASHBOARD
+       ============================================================ */
+    :root {
+      --navy: #183153;
+      --cream: #F5EFE3;
+      --soft-white: #FFFEFA;
+      --terracotta: #B85E3C;
+      --charcoal: #252525;
+      --muted: #777777;
+      --soft-green: #DDF1E3;
+      --light-red: #F8DEDA;
+      --line: #e0e0e0;
+      
+      --sidebar-width: 260px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ----- SIDEBAR ----- */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--navy);
+      color: var(--soft-white);
+      position: fixed;
+      top: 16px; left: 16px; bottom: 16px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-brand {
+      display: flex; flex-direction: column; align-items: center;
+      margin-bottom: 24px; text-align: center; color: var(--soft-white); text-decoration: none;
+    }
+    .sidebar-brand svg { color: var(--terracotta); margin-bottom: 8px; }
+    .sidebar-brand h1 { font-size: 1.3rem; font-weight: 800; letter-spacing: 1px; }
+    .sidebar-brand p { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 4px; }
+
+    .nav-menu { list-style: none; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    
+    .nav-link {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 16px; border-radius: 10px;
+      color: rgba(255,255,255,0.75); text-decoration: none;
+      font-weight: 500; font-size: 0.95rem; transition: all 0.2s ease;
+    }
+    .nav-link:hover { color: white; }
+    .nav-link.active { background-color: var(--soft-white); color: var(--navy); font-weight: 600; }
+    .nav-link svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+    .btn-logout {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 12px; margin-top: 10px;
+      background: transparent; border: 1px solid rgba(255,255,255,0.2);
+      color: white; border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+    .btn-logout:hover { background: rgba(255,255,255,0.1); }
+
+    /* ----- MAIN CONTENT ----- */
+    .main-content {
+      flex: 1; margin-left: calc(var(--sidebar-width) + 32px);
+      padding: 16px 24px 40px 0; display: flex; flex-direction: column;
+    }
+
+    /* ----- TOPBAR ----- */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; background: var(--soft-white);
+      padding: 12px 24px; border-radius: 50px; box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+    .hamburger { display: none; background: transparent; border: none; cursor: pointer; }
+    
+    .page-title h2 { font-size: 1.2rem; color: var(--navy); }
+    .page-title p { font-size: 0.8rem; color: var(--muted); }
+
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+    .avatar-circle {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--terracotta); color: white;
+      display: grid; place-items: center; font-weight: bold; font-size: 0.9rem;
+    }
+
+    /* ----- STATS CARDS ----- */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px; margin-bottom: 32px;
+    }
+    .stat-card {
+      background: var(--soft-white); padding: 20px; border-radius: 16px;
+      display: flex; align-items: center; gap: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: grid; place-items: center;
+    }
+    .stat-icon.blue { background: #E0E7FF; color: #3730A3; }
+    .stat-icon.green { background: var(--soft-green); color: #166534; }
+    .stat-icon.amber { background: #FFF0C2; color: #92400E; }
+    
+    .stat-info h3 { font-size: 1.5rem; color: var(--navy); line-height: 1.2; }
+    .stat-info p { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+
+    /* ----- TABLE SECTION ----- */
+    .table-container {
+      background: var(--soft-white); border-radius: 16px;
+      padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+      overflow-x: auto;
+    }
+    .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .table-header h3 { font-size: 1.1rem; color: var(--navy); }
+    
+    table { width: 100%; border-collapse: collapse; min-width: 600px; }
+    th { text-align: left; padding: 12px 16px; border-bottom: 2px solid var(--line); color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    td { padding: 16px; border-bottom: 1px solid var(--line); font-size: 0.9rem; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    .status-badge {
+      padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+    }
+    .status-pending { background: #FFF0C2; color: #92400E; }
+    .status-approved { background: #DDF1E3; color: #166534; }
+    .status-rejected { background: #F8DEDA; color: #b91c1c; }
+
+    .action-btns { display: flex; gap: 8px; }
+    .btn-action {
+      padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; border: none; transition: 0.2s;
+    }
+    .btn-approve { background: #166534; color: white; }
+    .btn-approve:hover { background: #14532d; }
+    .btn-reject { background: #dc2626; color: white; }
+    .btn-reject:hover { background: #b91c1c; }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+    .empty-state svg { color: var(--line); margin-bottom: 12px; }
+
+    /* Backdrop */
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; display: none; opacity: 0; transition: opacity 0.3s; }
+    .backdrop.show { display: block; opacity: 1; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-110%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 16px; }
+      .hamburger { display: block; }
+      .page-title { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Backdrop -->
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <h1>KIRANA 2.0</h1>
+      <p>Admin Portal</p>
+    </a>
+
+    <ul class="nav-menu">
+      <li><a href="dashboard.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard</a>
+      </li>
+      <li><a href="shopkeeper-applications.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+        Applications</a>
+      </li>
+      <li><a href="customers.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Customers</a>
+      </li>
+      <li><a href="shopkeepers.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
+        Shopkeepers</a>
+      </li>
+      <li><a href="reports.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Reports</a>
+      </li>
+      <li><a href="support.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Support</a>
+      </li>
+    </ul>
+
+    <button class="btn-logout" onclick="logout()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <button class="hamburger" id="menuBtn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="page-title">
+          <h2>Admin Overview</h2>
+          <p>Welcome back, System Admin</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="avatar-circle">A</div>
+      </div>
+    </header>
+
+    <!-- STATS GRID -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        </div>
+        <div class="stat-info">
+          <h3 id="totalCustomers">0</h3>
+          <p>Total Customers</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/></svg>
+        </div>
+        <div class="stat-info">
+          <h3 id="totalShops">0</h3>
+          <p>Total Shops</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon amber">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <div class="stat-info">
+          <h3 id="pendingApprovals">0</h3>
+          <p>Pending Approvals</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PENDING APPLICATIONS TABLE -->
+    <div class="table-container">
+      <div class="table-header">
+        <h3>Pending Shopkeeper Applications</h3>
+      </div>
+      
+      <table>
+        <thead>
+          <tr>
+            <th>Shop Name</th>
+            <th>Owner</th>
+            <th>Contact</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="applicationsTableBody">
+          <!-- JS will inject rows here -->
+        </tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <p>No pending applications right now.</p>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // 1. Session Check
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = JSON.parse(localStorage.getItem('kc_session'));
+      if (!session || session.role !== 'admin') {
+        alert('Unauthorized access. Please login as Admin.');
+        window.location.href = '../auth/login.html';
+        return;
+      }
+      loadDashboard();
+    });
+
+    // 2. Mobile Menu
+    const menuBtn = document.getElementById('menuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('backdrop');
+    
+    menuBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      backdrop.classList.toggle('show');
+    });
+    backdrop.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      backdrop.classList.remove('show');
+    });
+
+    // 3. Load Dashboard Data
+    function loadDashboard() {
+      const users = JSON.parse(localStorage.getItem('kc_users')) || [];
+      const shops = JSON.parse(localStorage.getItem('kc_shops')) || [];
+
+      // Stats
+      const customersCount = users.filter(u => u.role === 'customer').length;
+      const shopsCount = shops.length;
+      const pendingCount = shops.filter(s => s.status === 'pending').length;
+
+      document.getElementById('totalCustomers').textContent = customersCount;
+      document.getElementById('totalShops').textContent = shopsCount;
+      document.getElementById('pendingApprovals').textContent = pendingCount;
+
+      // Render Table
+      const tbody = document.getElementById('applicationsTableBody');
+      const emptyState = document.getElementById('emptyState');
+      
+      // Filter pending shops
+      const pendingShops = shops.filter(s => s.status === 'pending');
+      
+      if (pendingShops.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.style.display = 'block';
+      } else {
+        emptyState.style.display = 'none';
+        let html = '';
+        
+        pendingShops.forEach(shop => {
+          // Find owner details
+          const owner = users.find(u => u.id === shop.ownerId) || { name: 'Unknown', mobile: 'N/A' };
+          const date = new Date(shop.createdAt || Date.now()).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+
+          html += `
+            <tr>
+              <td><b>${shop.name}</b><br><span style="font-size:0.75rem; color:var(--muted);">${shop.address}</span></td>
+              <td>${owner.name}</td>
+              <td>${owner.mobile}</td>
+              <td>${date}</td>
+              <td><span class="status-badge status-pending">Pending</span></td>
+              <td>
+                <div class="action-btns">
+                  <button class="btn-action btn-approve" onclick="approveShop('${shop.id}')">Approve</button>
+                  <button class="btn-action btn-reject" onclick="rejectShop('${shop.id}')">Reject</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML = html;
+      }
+    }
+
+    // 4. Approve Function
+    function approveShop(shopId) {
+      if (!confirm('Are you sure you want to approve this shop?')) return;
+
+      let shops = JSON.parse(localStorage.getItem('kc_shops')) || [];
+      const index = shops.findIndex(s => s.id === shopId);
+
+      if (index > -1) {
+        shops[index].status = 'approved';
+        localStorage.setItem('kc_shops', JSON.stringify(shops));
+        alert('Shop approved successfully! The shopkeeper can now log in.');
+        loadDashboard(); // Refresh data
+      }
+    }
+
+    // 5. Reject Function
+    function rejectShop(shopId) {
+      if (!confirm('Are you sure you want to reject this application?')) return;
+
+      let shops = JSON.parse(localStorage.getItem('kc_shops')) || [];
+      const index = shops.findIndex(s => s.id === shopId);
+
+      if (index > -1) {
+        shops[index].status = 'rejected';
+        localStorage.setItem('kc_shops', JSON.stringify(shops));
+        alert('Application rejected.');
+        loadDashboard(); // Refresh data
+      }
+    }
+
+    // 6. Logout
+    function logout() {
+      localStorage.removeItem('kc_session');
+      window.location.href = '../auth/login.html';
+    }
+  </script>
+</body>
+</html>

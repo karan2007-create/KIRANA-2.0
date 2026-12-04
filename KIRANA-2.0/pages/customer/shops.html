@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nearby Shops - Kirana 2.0</title>
+  <link rel="stylesheet" href="../../global/global.css">
+  <style>
+    :root {
+      --navy: #183153; --cream: #F5EFE3; --soft-white: #FFFEFA;
+      --terracotta: #B85E3C; --charcoal: #252525; --muted: #777777;
+      --soft-green: #DDF1E3; --amber: #FFF0C2; --gold: #EAB308;
+      --sidebar-width: 280px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--cream); color: var(--charcoal); display: flex; min-height: 100vh; overflow-x: hidden; }
+
+    /* Sidebar & Topbar CSS (Same as Dashboard) */
+    .sidebar { width: var(--sidebar-width); background: var(--navy); color: var(--soft-white); position: fixed; top: 16px; left: 16px; bottom: 16px; border-radius: 20px; display: flex; flex-direction: column; padding: 24px 16px; z-index: 100; transition: transform 0.3s ease; }
+    .sidebar-brand { display:flex; flex-direction:column; align-items:center; margin-bottom:24px; text-align:center; }
+    .sidebar-brand h1 { font-size:1.3rem; font-weight:800; letter-spacing:1px; }
+    .sidebar-brand p { font-size:0.75rem; color:rgba(255,255,255,0.7); margin-top:4px; }
+    .nav-menu { list-style:none; display:flex; flex-direction:column; gap:4px; flex:1; }
+    .nav-link { display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:10px; color:rgba(255,255,255,0.75); text-decoration:none; font-weight:500; font-size:0.95rem; transition:all .2s ease; }
+    .nav-link:hover { color:white; }
+    .nav-link.active { background:var(--soft-white); color:var(--navy); font-weight:600; }
+    .nav-link svg { width:20px; height:20px; flex-shrink:0; }
+    .loyalty-card { background: rgba(24,49,83,0.5); border:1px solid var(--gold); border-radius:12px; padding:16px; margin:16px 0; text-align:center; }
+    .loyalty-card h3 { font-size:0.9rem; color:white; margin-bottom:4px; }
+    .loyalty-card p { font-size:0.75rem; color:rgba(255,255,255,0.7); margin-bottom:12px; }
+    .btn-know-more { background:var(--amber); color:var(--navy); border:none; padding:6px 12px; border-radius:6px; font-size:0.75rem; font-weight:700; cursor:pointer; }
+    .btn-logout { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:12px; margin-top:10px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:white; border-radius:10px; cursor:pointer; font-weight:600; }
+    
+    .main-content { flex:1; margin-left: calc(var(--sidebar-width) + 32px); padding: 16px 24px 40px 0; display:flex; flex-direction:column; }
+    .topbar { display:flex; align-items:center; gap:20px; margin-bottom:24px; background:var(--soft-white); padding:12px 24px; border-radius:50px; box-shadow:0 2px 10px rgba(0,0,0,0.02); }
+    .hamburger { display:none; background:transparent; border:none; cursor:pointer; }
+    .search-container { flex:1; display:flex; align-items:center; gap:12px; }
+    .search-container input { width:100%; border:none; outline:none; font-size:0.95rem; background:transparent; }
+    .topbar-right { display:flex; align-items:center; gap:20px; }
+    .icon-btn { background:transparent; border:none; cursor:pointer; position:relative; color:var(--navy); display:grid; place-items:center; }
+    .badge { position:absolute; top:-4px; right:-4px; background:var(--terracotta); color:white; font-size:0.6rem; font-weight:bold; width:16px; height:16px; border-radius:50%; display:grid; place-items:center; }
+    .profile-dropdown { display:flex; align-items:center; gap:10px; cursor:pointer; }
+    .avatar-circle { width:36px; height:36px; border-radius:50%; background:var(--navy); color:white; display:grid; place-items:center; font-weight:bold; font-size:0.9rem; }
+    
+    /* Page Specific CSS */
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+    .page-header h1 { font-size: 1.6rem; color: var(--navy); }
+    
+    .filters { display: flex; gap: 10px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 8px; }
+    .filter-btn { background: var(--soft-white); border: 1px solid #ddd; padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; color: var(--navy); cursor: pointer; white-space: nowrap; }
+    .filter-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
+    
+    .shops-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .shop-card { background: var(--soft-white); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; border: 1px solid #eee; transition: transform 0.2s; }
+    .shop-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.05); }
+    .shop-header { display: flex; gap: 16px; margin-bottom: 16px; align-items: flex-start; }
+    .shop-avatar { width: 60px; height: 60px; background: var(--cream); color: var(--navy); border-radius: 12px; display: grid; place-items: center; font-size: 1.5rem; font-weight: 800; flex-shrink: 0; }
+    .shop-info h3 { font-size: 1.1rem; color: var(--navy); margin-bottom: 4px; }
+    .shop-info p { font-size: 0.85rem; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+    .status-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-top: 6px; }
+    .status-open { background: var(--soft-green); color: #2f7d52; }
+    .status-closed { background: #F8DEDA; color: var(--terracotta); }
+    
+    .shop-stats { display: flex; gap: 16px; font-size: 0.85rem; color: var(--charcoal); margin-bottom: 16px; border-bottom: 1px solid #eee; padding-bottom: 16px; }
+    .shop-stats span { display: flex; align-items: center; gap: 4px; font-weight: 600; }
+    
+    .shop-actions { display: flex; gap: 10px; margin-top: auto; }
+    .btn { padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; text-decoration: none; display: inline-flex; justify-content: center; align-items: center; flex: 1; transition: all 0.2s; }
+    .btn-primary { background: var(--terracotta); color: white; }
+    .btn-primary:hover { background: #a45032; }
+    .btn-outline { background: transparent; color: var(--navy); border: 1px solid var(--navy); }
+    .btn-outline:hover { background: var(--navy); color: white; }
+
+    .backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; display:none; opacity:0; transition:opacity .3s; }
+    .backdrop.show { display:block; opacity:1; }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-110%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 16px; }
+      .hamburger { display: block; }
+      .profile-name, .profile-dropdown svg { display: none; }
+      .shops-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B85E3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </div>
+      <h1>KIRANA 2.0</h1>
+      <p>Apna Kirana, Apno Ka Bharosa</p>
+    </div>
+
+    <ul class="nav-menu">
+      <li><a href="dashboard.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Home</a></li>
+      <li><a href="shops.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg> Shops</a></li>
+      <li><a href="categories.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> Categories</a></li>
+      <li><a href="offers.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg> Offers</a></li>
+      <li><a href="my-orders.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> My Orders</a></li>
+      <li><a href="my-khata.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg> My Khata</a></li>
+      <li><a href="profile.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Profile</a></li>
+    </ul>
+
+    <button class="btn-logout" onclick="localStorage.removeItem('kc_session'); window.location.href='../../auth/login.html'">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Logout
+    </button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="topbar">
+      <button class="hamburger" id="menuBtn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="search-container">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search for nearby shops...">
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" onclick="window.location.href='cart.html'">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="badge" id="cartCount">0</span>
+        </button>
+        <div class="profile-dropdown" onclick="window.location.href='profile.html'">
+          <div class="avatar-circle">AP</div>
+          <span class="profile-name">Ankit</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-header">
+      <h1>Nearby Kirana Shops</h1>
+      <span style="font-size: 0.9rem; color: var(--muted);">Showing shops near Mumbai, 400001</span>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active">All Shops</button>
+      <button class="filter-btn">Open Now</button>
+      <button class="filter-btn">Top Rated</button>
+      <button class="filter-btn">Fast Delivery</button>
+      <button class="filter-btn">Offers Available</button>
+    </div>
+
+    <div class="shops-grid" id="shopsGrid">
+      <!-- Shop cards injected by JS -->
+    </div>
+  </main>
+
+  <script>
+    // Demo Data for Shops
+    const shops = [
+      { id: 'shop_1', name: 'Sharma Kirana Store', initials: 'SK', rating: 4.5, reviews: 128, distance: '0.8 km', time: '15 mins', isOpen: true },
+      { id: 'shop_2', name: 'Gupta General Store', initials: 'GG', rating: 4.2, reviews: 85, distance: '1.2 km', time: '20 mins', isOpen: true },
+      { id: 'shop_3', name: 'Verma Supermart', initials: 'VS', rating: 4.8, reviews: 340, distance: '2.5 km', time: '30 mins', isOpen: true },
+      { id: 'shop_4', name: 'Maa Bhagwati Kirana', initials: 'MB', rating: 3.9, reviews: 45, distance: '0.5 km', time: '10 mins', isOpen: false }
+    ];
+
+    function renderShops() {
+      const grid = document.getElementById('shopsGrid');
+      let html = '';
+
+      shops.forEach(shop => {
+        html += `
+          <div class="shop-card">
+            <div class="shop-header">
+              <div class="shop-avatar">${shop.initials}</div>
+              <div class="shop-info">
+                <h3>${shop.name}</h3>
+                <p>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  ${shop.distance} away
+                </p>
+                <span class="status-badge ${shop.isOpen ? 'status-open' : 'status-closed'}">
+                  ${shop.isOpen ? 'Open Now' : 'Closed'}
+                </span>
+              </div>
+            </div>
+            
+            <div class="shop-stats">
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)" stroke="var(--gold)" stroke-width="1"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> ${shop.rating} (${shop.reviews})</span>
+              <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> ${shop.time}</span>
+            </div>
+
+            <div class="shop-actions">
+              <a href="shop-details.html?id=${shop.id}" class="btn btn-primary">Visit Shop</a>
+            </div>
+          </div>
+        `;
+      });
+      grid.innerHTML = html;
+    }
+
+    // UI Logic
+    const menuBtn = document.getElementById('menuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('backdrop');
+    
+    menuBtn.addEventListener('click', () => { sidebar.classList.add('open'); backdrop.classList.add('show'); });
+    backdrop.addEventListener('click', () => { sidebar.classList.remove('open'); backdrop.classList.remove('show'); });
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+      renderShops();
+      // Update cart badge from storage
+      const cart = JSON.parse(localStorage.getItem('kc_cart')) || [];
+      const count = cart.reduce((s, i) => s + i.quantity, 0);
+      document.getElementById('cartCount').textContent = count;
+    });
+  </script>
+</body>
+</html>

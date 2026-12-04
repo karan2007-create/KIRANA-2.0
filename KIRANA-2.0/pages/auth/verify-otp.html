@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify OTP - Kirana 2.0</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="../../assets/logo/favicon.svg">
+  
+  <style>
+    /* ============================================================
+       KIRANA 2.0 - VERIFY OTP (AUTH THEME MATCHED)
+       ============================================================ */
+    :root {
+      --navy: #183153;
+      --cream: #F5EFE3;
+      --soft-white: #FFFEFA;
+      --terracotta: #B85E3C;
+      --charcoal: #252525;
+      --muted: #777777;
+      --line: #e0e0e0;
+      --soft-green: #DDF1E3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    /* Logo Header */
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+    .brand-logo {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 2rem; font-weight: 800; color: var(--navy);
+      letter-spacing: 0.5px;
+    }
+    .brand-logo img { width: 40px; height: 40px; object-fit: contain; }
+    .brand-header p {
+      color: var(--muted); font-size: 0.9rem; font-weight: 500; margin-top: 6px;
+    }
+
+    /* Main Card */
+    .auth-card {
+      background: var(--soft-white);
+      width: 100%;
+      max-width: 420px;
+      padding: 36px 32px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+      border: 1px solid rgba(0,0,0,0.03);
+      text-align: center;
+    }
+
+    .auth-card h2 {
+      font-size: 1.5rem; color: var(--navy); margin-bottom: 8px; font-weight: 700;
+    }
+    .auth-card .subtitle {
+      color: var(--muted); font-size: 0.9rem; margin-bottom: 28px; line-height: 1.5;
+    }
+    .auth-card .subtitle strong {
+      color: var(--navy);
+    }
+
+    /* OTP Input Boxes */
+    .otp-container {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .otp-input {
+      width: 48px;
+      height: 56px;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--navy);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: #fafafa;
+      outline: none;
+      transition: all 0.2s;
+      /* Arrows aur spinners ka koi issue nahi aayega kyunki type="text" use kar rahe hain */
+    }
+    .otp-input:focus {
+      border-color: var(--navy);
+      background: var(--soft-white);
+      box-shadow: 0 0 0 3px rgba(24,49,83,0.08);
+    }
+
+    /* Submit Button */
+    .btn-submit {
+      width: 100%; padding: 12px; background: var(--terracotta); color: white;
+      border: none; border-radius: 10px; font-size: 1rem; font-weight: 600;
+      cursor: pointer; transition: background 0.2s; margin-bottom: 20px;
+    }
+    .btn-submit:hover { background: #a45032; }
+    .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Timer & Resend */
+    .resend-wrap {
+      font-size: 0.85rem; color: var(--muted);
+    }
+    .resend-wrap a {
+      color: var(--terracotta); font-weight: 700; text-decoration: none;
+      pointer-events: none; opacity: 0.5;
+    }
+    .resend-wrap a.active {
+      pointer-events: auto; opacity: 1;
+    }
+    .resend-wrap a:hover { text-decoration: underline; }
+
+    /* Back Link */
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 24px; font-size: 0.85rem; color: var(--muted); text-decoration: none;
+      font-weight: 600; transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--navy); }
+
+    /* Alert (Error/Success) */
+    .alert {
+      padding: 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 20px; display: none;
+    }
+    .alert-error { background: #F8DEDA; color: #b91c1c; border: 1px solid #fca5a5; }
+    .alert-success { background: var(--soft-green); color: #166534; border: 1px solid #86efac; }
+
+    @media (max-width: 400px) {
+      .auth-card { padding: 24px 20px; }
+      .otp-input { width: 40px; height: 48px; font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Brand Header -->
+  <div class="brand-header">
+    <div class="brand-logo">
+      <img src="../../assets/logo/logo.svg" alt="Kirana 2.0">
+      KIRANA 2.0
+    </div>
+    <p>Secure Verification</p>
+  </div>
+
+  <!-- OTP Card -->
+  <div class="auth-card">
+    <h2>Verify OTP</h2>
+    <p class="subtitle" id="subtitleText">
+      We've sent a 6-digit code to<br><strong id="maskedMobile">your mobile</strong>
+    </p>
+
+    <div id="alertBox" class="alert"></div>
+
+    <form id="otpForm">
+      <div class="otp-container">
+        <!-- Type="text" use kiya hai taaki number arrows na aayein -->
+        <input type="text" inputmode="numeric" class="otp-input" maxlength="1" placeholder="•" required>
+        <input type="text" inputmode="numeric" class="otp-input" maxlength="1" placeholder="•" required>
+        <input type="text" inputmode="numeric" class="otp-input" maxlength="1" placeholder="•" required>
+        <input type="text" inputmode="numeric" class="otp-input" maxlength="1" placeholder="•" required>
+        <input type="text" inputmode="numeric" class="otp-input" maxlength="1" placeholder="•" required>
+        <input type="text" inputmode="numeric" class="otp-input" maxlength="1" placeholder="•" required>
+      </div>
+
+      <button type="submit" class="btn-submit" id="verifyBtn">Verify &amp; Continue</button>
+    </form>
+
+    <div class="resend-wrap">
+      Didn't receive the code? <a href="#" id="resendLink">Resend OTP</a>
+      <br>
+      <span style="font-size: 0.75rem; margin-top: 8px; display: block; color: var(--muted);">
+        (Demo OTP: <strong id="demoOtpDisplay">123456</strong>)
+      </span>
+    </div>
+
+    <a href="login.html" class="back-link">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Back to Login
+    </a>
+  </div>
+
+  <script>
+    // 1. Get params from URL (mobile number & flow)
+    const urlParams = new URLSearchParams(window.location.search);
+    const mobile = urlParams.get('mobile') || '9876543210'; // Fallback for demo
+    const flow = urlParams.get('flow') || 'register'; // 'register' or 'forgot'
+
+    // Mask mobile number (e.g., 98765*****0)
+    const masked = mobile.length >= 10 
+      ? mobile.slice(0, 5) + '****' + mobile.slice(9) 
+      : mobile;
+    document.getElementById('maskedMobile').textContent = '+91 ' + masked;
+
+    // 2. OTP Logic
+    const otpInputs = document.querySelectorAll('.otp-input');
+    const alertBox = document.getElementById('alertBox');
+    const demoOtpDisplay = document.getElementById('demoOtpDisplay');
+    
+    // Generate a random 6-digit OTP
+    let currentOtp = Math.floor(100000 + Math.random() * 900000).toString();
+    demoOtpDisplay.textContent = currentOtp; // Show OTP for demo
+    localStorage.setItem('kc_current_otp', currentOtp);
+
+    // Auto-focus next input, handle Backspace, and restrict to digits only
+    otpInputs.forEach((input, index) => {
+      input.addEventListener('input', (e) => {
+        // Only allow digits
+        e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        
+        if (e.target.value.length === 1 && index < otpInputs.length - 1) {
+          otpInputs[index + 1].focus();
+        }
+      });
+      
+      // Handle backspace
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Backspace' && e.target.value.length === 0 && index > 0) {
+          otpInputs[index - 1].focus();
+        }
+      });
+    });
+
+    // 3. Resend Timer Logic
+    const resendLink = document.getElementById('resendLink');
+    let timerSeconds = 30;
+    let timerInterval;
+
+    function startTimer() {
+      resendLink.classList.remove('active');
+      resendLink.textContent = `Resend in ${timerSeconds}s`;
+      
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          resendLink.classList.add('active');
+          resendLink.textContent = 'Resend OTP';
+        } else {
+          resendLink.textContent = `Resend in ${timerSeconds}s`;
+        }
+      }, 1000);
+    }
+    startTimer();
+
+    // Resend Click
+    resendLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (!resendLink.classList.contains('active')) return;
+      
+      // Regenerate OTP
+      currentOtp = Math.floor(100000 + Math.random() * 900000).toString();
+      demoOtpDisplay.textContent = currentOtp;
+      localStorage.setItem('kc_current_otp', currentOtp);
+      
+      alertBox.className = 'alert alert-success';
+      alertBox.textContent = `New OTP sent successfully! (Demo: ${currentOtp})`;
+      alertBox.style.display = 'block';
+      
+      timerSeconds = 30;
+      startTimer();
+    });
+
+    // 4. Form Submit (Verify)
+    document.getElementById('otpForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      let enteredOtp = '';
+      otpInputs.forEach(input => enteredOtp += input.value);
+
+      if (enteredOtp.length !== 6) {
+        alertBox.className = 'alert alert-error';
+        alertBox.textContent = 'Please enter all 6 digits.';
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      const savedOtp = localStorage.getItem('kc_current_otp');
+
+      if (enteredOtp !== savedOtp) {
+        alertBox.className = 'alert alert-error';
+        alertBox.textContent = 'Invalid OTP. Please try again.';
+        alertBox.style.display = 'block';
+        return;
+      }
+
+      // Success!
+      alertBox.className = 'alert alert-success';
+      alertBox.textContent = 'OTP Verified successfully! Redirecting...';
+      alertBox.style.display = 'block';
+      document.getElementById('verifyBtn').disabled = true;
+
+      localStorage.removeItem('kc_current_otp');
+
+      // Fetch user and auto-login for register flow
+      let users = JSON.parse(localStorage.getItem('kc_users')) || [];
+      const userIndex = users.findIndex(u => u.mobile === mobile);
+
+      if (flow === 'register' && userIndex > -1) {
+        // Update verification status
+        users[userIndex].isVerified = true;
+        localStorage.setItem('kc_users', JSON.stringify(users));
+
+        // Create session (Auto-login)
+        localStorage.setItem('kc_session', JSON.stringify({
+          userId: users[userIndex].id,
+          role: 'customer',
+          name: users[userIndex].name
+        }));
+
+        // Redirect to Customer Dashboard
+        setTimeout(() => {
+          window.location.href = '../customer/dashboard.html';
+        }, 1000);
+
+      } else if (flow === 'forgot') {
+        // Redirect to reset password page
+        setTimeout(() => {
+          window.location.href = `forgot-password.html?step=reset&mobile=${mobile}`;
+        }, 1000);
+      } else {
+        // Fallback
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1000);
+      }
+    });
+  </script>
+</body>
+</html>

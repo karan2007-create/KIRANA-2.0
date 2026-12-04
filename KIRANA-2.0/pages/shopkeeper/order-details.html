@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Details - Kirana 2.0 Shopkeeper</title>
+  <link rel="stylesheet" href="../../global/global.css">
+  <style>
+    :root {
+      --navy: #183153; --cream: #F5EFE3; --soft-white: #FFFEFA;
+      --terracotta: #B85E3C; --charcoal: #252525; --muted: #777777;
+      --soft-green: #DDF1E3; --amber: #FFF0C2; --gold: #EAB308; --light-red: #F8DEDA;
+      --sidebar-width: 280px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--cream); color: var(--charcoal); display: flex; min-height: 100vh; overflow-x: hidden; }
+
+    /* Sidebar & Topbar CSS */
+    .sidebar { width: var(--sidebar-width); background: var(--navy); color: var(--soft-white); position: fixed; top: 16px; left: 16px; bottom: 16px; border-radius: 20px; display: flex; flex-direction: column; padding: 24px 16px; z-index: 100; transition: transform 0.3s ease; }
+    .sidebar-brand { display:flex; flex-direction:column; align-items:center; margin-bottom:24px; text-align:center; }
+    .sidebar-brand h1 { font-size:1.3rem; font-weight:800; letter-spacing:1px; }
+    .sidebar-brand p { font-size:0.75rem; color:rgba(255,255,255,0.7); margin-top:4px; }
+    .nav-menu { list-style:none; display:flex; flex-direction:column; gap:4px; flex:1; }
+    .nav-link { display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:10px; color:rgba(255,255,255,0.75); text-decoration:none; font-weight:500; font-size:0.95rem; transition:all .2s ease; }
+    .nav-link:hover { color:white; }
+    .nav-link.active { background:var(--soft-white); color:var(--navy); font-weight:600; }
+    .nav-link svg { width:20px; height:20px; flex-shrink:0; }
+    .btn-logout { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:12px; margin-top:10px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:white; border-radius:10px; cursor:pointer; font-weight:600; }
+    
+    .main-content { flex:1; margin-left: calc(var(--sidebar-width) + 32px); padding: 16px 24px 40px 0; display:flex; flex-direction:column; }
+    .topbar { display:flex; align-items:center; gap:20px; margin-bottom:24px; background:var(--soft-white); padding:12px 24px; border-radius:50px; box-shadow:0 2px 10px rgba(0,0,0,0.02); }
+    .hamburger { display:none; background:transparent; border:none; cursor:pointer; }
+    .search-container { flex:1; display:flex; align-items:center; gap:12px; }
+    .search-container input { width:100%; border:none; outline:none; font-size:0.95rem; background:transparent; }
+    .topbar-right { display:flex; align-items:center; gap:20px; }
+    .icon-btn { background:transparent; border:none; cursor:pointer; position:relative; color:var(--navy); display:grid; place-items:center; }
+    .badge { position:absolute; top:-4px; right:-4px; background:var(--terracotta); color:white; font-size:0.6rem; font-weight:bold; width:16px; height:16px; border-radius:50%; display:grid; place-items:center; }
+    .profile-dropdown { display:flex; align-items:center; gap:10px; cursor:pointer; }
+    .avatar-circle { width:36px; height:36px; border-radius:50%; background:var(--terracotta); color:white; display:grid; place-items:center; font-weight:bold; font-size:0.9rem; }
+    .profile-name { font-weight:600; font-size:0.9rem; color:var(--navy); }
+
+    /* Page Specific */
+    .breadcrumb { font-size: 0.85rem; color: var(--muted); margin-bottom: 20px; }
+    .breadcrumb a { color: var(--navy); text-decoration: none; font-weight: 600; }
+    
+    .details-layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+    
+    .order-box { background: var(--soft-white); border-radius: 16px; padding: 24px; border: 1px solid #eee; margin-bottom: 24px; }
+    .box-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee; padding-bottom: 16px; margin-bottom: 16px; }
+    .box-header h2 { font-size: 1.2rem; color: var(--navy); }
+    
+    .status-badge { padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; }
+    .status-new { background: var(--amber); color: #856404; }
+    .status-preparing { background: #e0e7ff; color: #3730a3; }
+    .status-delivery { background: var(--light-red); color: var(--terracotta); }
+    .status-completed { background: var(--soft-green); color: #2f7d52; }
+
+    .customer-info { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .customer-avatar { width: 56px; height: 56px; background: var(--cream); border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--navy); font-size: 1.2rem; }
+    .customer-info h3 { font-size: 1.1rem; color: var(--navy); margin-bottom: 2px; }
+    .customer-info p { font-size: 0.85rem; color: var(--muted); }
+
+    .address-box { background: var(--cream); padding: 16px; border-radius: 12px; font-size: 0.9rem; color: #4a5666; line-height: 1.5; margin-bottom: 20px; }
+    .address-box strong { color: var(--navy); display: block; margin-bottom: 4px; }
+
+    .items-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+    .items-table th { text-align: left; padding: 12px 8px; border-bottom: 1.5px solid #eee; font-size: 0.85rem; color: var(--muted); text-transform: uppercase; }
+    .items-table td { padding: 14px 8px; border-bottom: 1px solid #f5f5f5; font-size: 0.9rem; color: var(--charcoal); }
+    .items-table td:last-child, .items-table th:last-child { text-align: right; }
+    .item-name { font-weight: 600; color: var(--navy); }
+    
+    .totals { margin-left: auto; width: 100%; max-width: 300px; }
+    .total-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 0.9rem; color: var(--muted); }
+    .total-row.grand-total { border-top: 1.5px solid #eee; margin-top: 8px; padding-top: 12px; font-size: 1.2rem; font-weight: 800; color: var(--navy); }
+
+    .action-sidebar { background: var(--soft-white); border-radius: 16px; padding: 24px; border: 1px solid #eee; }
+    .action-sidebar h3 { font-size: 1.1rem; color: var(--navy); margin-bottom: 16px; }
+    
+    .action-btn { width: 100%; padding: 14px; margin-bottom: 12px; border-radius: 10px; font-weight: 700; font-size: 0.95rem; border: none; cursor: pointer; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+    .btn-accept { background: var(--terracotta); color: white; }
+    .btn-accept:hover { background: #a45032; }
+    .btn-prepare { background: var(--amber); color: #856404; }
+    .btn-prepare:hover { background: #f0e0a0; }
+    .btn-deliver { background: #e0e7ff; color: #3730a3; }
+    .btn-complete { background: var(--soft-green); color: #2f7d52; }
+    
+    .timeline { margin-top: 24px; border-top: 1px solid #eee; padding-top: 20px; }
+    .timeline h4 { font-size: 0.9rem; color: var(--navy); margin-bottom: 16px; }
+    .time-step { display: flex; gap: 12px; margin-bottom: 16px; position: relative; }
+    .time-step::before { content: ''; position: absolute; left: 7px; top: 16px; bottom: -16px; width: 2px; background: #eee; }
+    .time-step:last-child::before { display: none; }
+    .time-dot { width: 16px; height: 16px; border-radius: 50%; background: #ddd; flex-shrink: 0; margin-top: 4px; z-index: 1; }
+    .time-step.done .time-dot { background: var(--terracotta); }
+    .time-text h5 { font-size: 0.85rem; color: var(--navy); }
+    .time-text p { font-size: 0.75rem; color: var(--muted); }
+
+    .backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; display:none; opacity:0; transition:opacity .3s; }
+    .backdrop.show { display:block; opacity:1; }
+    
+    @media (max-width: 1024px) { .details-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-110%); } .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 16px; } .hamburger { display: block; }
+      .profile-name, .profile-dropdown svg { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B85E3C" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+      <h1>KIRANA 2.0</h1><p>Shopkeeper Dashboard</p>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="dashboard.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Dashboard</a></li>
+      <li><a href="orders.html" class="nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg> Orders</a></li>
+      <li><a href="products.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg> Products</a></li>
+      <li><a href="inventory.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg> Inventory</a></li>
+      <li><a href="khata.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> Khata</a></li>
+      <li><a href="reviews.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Reviews</a></li>
+      <li><a href="shop-profile.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Shop Profile</a></li>
+    </ul>
+    <button class="btn-logout" onclick="localStorage.removeItem('kc_session'); window.location.href='../../auth/login.html'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Logout</button>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <button class="hamburger" id="menuBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      <div class="search-container">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search orders...">
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge">2</span>
+        </button>
+        <div class="profile-dropdown" onclick="window.location.href='personal-profile.html'">
+          <div class="avatar-circle">SK</div>
+          <span class="profile-name">Sharma Kirana</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="breadcrumb">
+      <a href="orders.html">← Back to Orders</a>
+    </div>
+
+    <div class="details-layout">
+      <!-- Left Side: Order Info -->
+      <div>
+        <div class="order-box">
+          <div class="box-header">
+            <h2>Order #ORD-849201</h2>
+            <span class="status-badge status-new" id="orderStatusBadge">New</span>
+          </div>
+
+          <div class="customer-info">
+            <div class="customer-avatar">AP</div>
+            <div>
+              <h3>Ankit Pal</h3>
+              <p>📞 +91 98765 43210 • 📅 12 Oct 2023, 10:30 AM</p>
+            </div>
+          </div>
+
+          <div class="address-box">
+            <strong>Delivery Address</strong>
+            Flat 302, Shanti Apartments, MG Road,<br>
+            Near City Mall, Mumbai - 400001
+          </div>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="item-name">Aashirvaad Shudh Chakki Atta (5 kg)</td>
+                <td>1</td>
+                <td>₹245</td>
+                <td>₹245</td>
+              </tr>
+              <tr>
+                <td class="item-name">Fortune Sunflower Oil (1 L)</td>
+                <td>2</td>
+                <td>₹138</td>
+                <td>₹276</td>
+              </tr>
+              <tr>
+                <td class="item-name">Tata Salt (1 kg)</td>
+                <td>1</td>
+                <td>₹28</td>
+                <td>₹28</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="totals">
+            <div class="total-row"><span>Subtotal</span><span>₹549</span></div>
+            <div class="total-row"><span>Delivery Fee</span><span>₹30</span></div>
+            <div class="total-row"><span>Discount (FRESH20)</span><span style="color:var(--terracotta);">-₹90</span></div>
+            <div class="total-row grand-total"><span>Total</span><span>₹489</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Side: Actions & Timeline -->
+      <div class="action-sidebar">
+        <h3>Update Order Status</h3>
+        
+        <button class="action-btn btn-accept" id="btnAccept" onclick="updateStatus('preparing')">
+          Accept & Prepare
+        </button>
+        <button class="action-btn btn-prepare" id="btnPrepare" onclick="updateStatus('delivery')" style="display:none;">
+          Out for Delivery
+        </button>
+        <button class="action-btn btn-complete" id="btnComplete" onclick="updateStatus('completed')" style="display:none;">
+          Mark as Delivered
+        </button>
+
+        <div class="timeline">
+          <h4>Order Timeline</h4>
+          <div class="time-step done">
+            <div class="time-dot"></div>
+            <div class="time-text">
+              <h5>Order Placed</h5>
+              <p>12 Oct, 10:30 AM</p>
+            </div>
+          </div>
+          <div class="time-step" id="stepPreparing">
+            <div class="time-dot"></div>
+            <div class="time-text">
+              <h5>Preparing</h5>
+              <p id="timePreparing">-</p>
+            </div>
+          </div>
+          <div class="time-step" id="stepDelivery">
+            <div class="time-dot"></div>
+            <div class="time-text">
+              <h5>Out for Delivery</h5>
+              <p id="timeDelivery">-</p>
+            </div>
+          </div>
+          <div class="time-step" id="stepCompleted">
+            <div class="time-dot"></div>
+            <div class="time-text">
+              <h5>Delivered</h5>
+              <p id="timeCompleted">-</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('backdrop');
+    menuBtn.addEventListener('click', () => { sidebar.classList.add('open'); backdrop.classList.add('show'); });
+    backdrop.addEventListener('click', () => { sidebar.classList.remove('open'); backdrop.classList.remove('show'); });
+
+    let currentStatus = 'new';
+
+    function updateStatus(newStatus) {
+      currentStatus = newStatus;
+      const badge = document.getElementById('orderStatusBadge');
+      const btnAccept = document.getElementById('btnAccept');
+      const btnPrepare = document.getElementById('btnPrepare');
+      const btnComplete = document.getElementById('btnComplete');
+      const now = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+      if (newStatus === 'preparing') {
+        badge.className = 'status-badge status-preparing';
+        badge.textContent = 'Preparing';
+        btnAccept.style.display = 'none';
+        btnPrepare.style.display = 'block';
+        document.getElementById('stepPreparing').classList.add('done');
+        document.getElementById('timePreparing').textContent = 'Today, ' + now;
+      } 
+      else if (newStatus === 'delivery') {
+        badge.className = 'status-badge status-delivery';
+        badge.textContent = 'Out for Delivery';
+        btnPrepare.style.display = 'none';
+        btnComplete.style.display = 'block';
+        document.getElementById('stepDelivery').classList.add('done');
+        document.getElementById('timeDelivery').textContent = 'Today, ' + now;
+      }
+      else if (newStatus === 'completed') {
+        badge.className = 'status-badge status-completed';
+        badge.textContent = 'Completed';
+        btnComplete.style.display = 'none';
+        document.getElementById('stepCompleted').classList.add('done');
+        document.getElementById('timeCompleted').textContent = 'Today, ' + now;
+        alert('Order marked as Delivered!');
+      }
+    }
+  </script>
+</body>
+</html>

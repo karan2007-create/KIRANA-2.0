@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kirana 2.0 — Apna Kirana, Apno Ka Bharosa</title>
+  <meta name="description" content="Kirana 2.0 is a local grocery marketplace that connects nearby customers with trusted kirana shops. Browse shops, order products and manage your digital khata.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23183153'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='32' font-weight='bold' fill='%23FFFEFA' text-anchor='middle'%3EK%3C/text%3E%3C/svg%3E">
+
+  <style>
+    /* ============================================================
+       KIRANA 2.0 — INDEX PAGE STYLES (self-contained)
+       ============================================================ */
+    :root{
+      --navy:#183153;
+      --cream:#F5EFE3;
+      --soft-white:#FFFEFA;
+      --terracotta:#B85E3C;
+      --charcoal:#252525;
+      --muted:#777777;
+      --soft-green:#DDF1E3;
+      --amber:#FFF0C2;
+      --light-red:#F8DEDA;
+
+      --container:1180px;
+      --radius-sm:10px;
+      --radius:16px;
+      --radius-lg:22px;
+
+      --line:rgba(24,49,83,.10);
+      --line-strong:rgba(24,49,83,.18);
+
+      --shadow-sm:0 1px 2px rgba(24,49,83,.06), 0 6px 16px rgba(24,49,83,.05);
+      --shadow-md:0 10px 30px rgba(24,49,83,.10);
+    }
+
+    *,*::before,*::after{ box-sizing:border-box; }
+
+    html{ scroll-behavior:smooth; }
+
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color:var(--charcoal);
+      background:var(--soft-white);
+      line-height:1.6;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+    }
+
+    body.no-scroll{ overflow:hidden; }
+
+    img{ max-width:100%; display:block; }
+    a{ color:inherit; text-decoration:none; }
+    button{ font:inherit; cursor:pointer; }
+    ul{ list-style:none; margin:0; padding:0; }
+    h1,h2,h3,h4{ margin:0; color:var(--navy); line-height:1.2; letter-spacing:-.01em; }
+    p{ margin:0; }
+
+    section[id]{ scroll-margin-top:84px; }
+
+    /* ---------- Layout helpers ---------- */
+    .container{
+      width:100%;
+      max-width:var(--container);
+      margin-inline:auto;
+      padding-inline:16px;
+    }
+    @media (min-width:640px){ .container{ padding-inline:22px; } }
+    @media (min-width:900px){ .container{ padding-inline:28px; } }
+
+    .muted{ color:var(--muted); }
+    .w-full{ width:100%; }
+
+    /* ---------- Buttons ---------- */
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      min-height:46px;
+      padding:12px 22px;
+      border-radius:999px;
+      border:1.5px solid transparent;
+      font-weight:600;
+      font-size:.95rem;
+      letter-spacing:.1px;
+      transition:background .2s ease, color .2s ease, border-color .2s ease, transform .15s ease;
+      white-space:nowrap;
+    }
+    .btn:active{ transform:translateY(1px); }
+    .btn-sm{ min-height:40px; padding:9px 16px; font-size:.875rem; }
+
+    .btn-primary{ background:var(--navy); color:#fff; }
+    .btn-primary:hover{ background:#12253f; }
+
+    .btn-accent{ background:var(--terracotta); color:#fff; }
+    .btn-accent:hover{ background:#a2502f; }
+
+    .btn-outline{ background:transparent; color:var(--navy); border-color:var(--line-strong); }
+    .btn-outline:hover{ border-color:var(--navy); background:rgba(24,49,83,.04); }
+
+    .btn-ghost-light{ background:transparent; color:#fff; border-color:rgba(255,255,255,.45); }
+    .btn-ghost-light:hover{ background:rgba(255,255,255,.12); }
+
+    /* ---------- Header ---------- */
+    .site-header{
+      position:sticky;
+      top:0;
+      z-index:50;
+      background:rgba(255,254,250,.94);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--line);
+    }
+    .header-inner{
+      display:flex;
+      align-items:center;
+      gap:18px;
+      min-height:66px;
+    }
+
+    .brand{ display:flex; align-items:center; gap:11px; min-width:0; }
+
+    .brand-mark{
+      width:42px; height:42px;
+      flex:0 0 42px;
+      display:grid; place-items:center;
+      background:var(--navy);
+      color:var(--soft-white);
+      border-radius:12px;
+      font-weight:800;
+      font-size:1.1rem;
+      letter-spacing:.5px;
+    }
+    .brand-text{ display:flex; flex-direction:column; min-width:0; }
+    .brand-name{ font-weight:800; color:var(--navy); font-size:1.06rem; line-height:1.15; }
+    .brand-slogan{
+      font-size:.7rem;
+      color:var(--muted);
+      letter-spacing:.2px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    @media (max-width:479px){ .brand-slogan{ display:none; } }
+
+    .desktop-nav{ display:none; margin-left:auto; gap:26px; }
+    .desktop-nav a{
+      font-size:.92rem;
+      font-weight:600;
+      color:#3c4a5c;
+      padding:6px 0;
+      border-bottom:2px solid transparent;
+      transition:color .2s, border-color .2s;
+    }
+    .desktop-nav a:hover{ color:var(--terracotta); border-color:var(--terracotta); }
+
+    .header-actions{ display:none; margin-left:auto; align-items:center; gap:10px; }
+
+    @media (min-width:900px){
+      .desktop-nav{ display:flex; }
+      .header-actions{ display:flex; margin-left:0; }
+      .hamburger{ display:none; }
+    }
+
+    /* Register dropdown */
+    .register-wrap{ position:relative; }
+    .register-menu{
+      position:absolute;
+      right:0;
+      top:calc(100% + 10px);
+      min-width:232px;
+      background:var(--soft-white);
+      border:1px solid var(--line);
+      border-radius:14px;
+      box-shadow:var(--shadow-md);
+      padding:6px;
+      display:none;
+      flex-direction:column;
+      z-index:60;
+    }
+    .register-menu.open{ display:flex; }
+    .register-menu a{
+      padding:11px 13px;
+      border-radius:9px;
+      font-size:.9rem;
+      font-weight:600;
+      color:#3c4a5c;
+    }
+    .register-menu a:hover{ background:var(--cream); color:var(--terracotta); }
+
+    /* Hamburger */
+    .hamburger{
+      display:inline-flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:5px;
+      width:44px; height:44px;
+      margin-left:auto;
+      background:transparent;
+      border:1.5px solid var(--line-strong);
+      border-radius:12px;
+      flex:0 0 auto;
+    }
+    .hamburger span{
+      display:block;
+      width:18px; height:2px;
+      background:var(--navy);
+      border-radius:2px;
+      transition:transform .25s ease, opacity .25s ease;
+    }
+    .hamburger[aria-expanded="true"] span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+    .hamburger[aria-expanded="true"] span:nth-child(2){ opacity:0; }
+    .hamburger[aria-expanded="true"] span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+    /* ---------- Mobile drawer ---------- */
+    .drawer-backdrop{
+      position:fixed;
+      inset:0;
+      background:rgba(24,49,83,.48);
+      opacity:0;
+      visibility:hidden;
+      transition:opacity .28s ease, visibility .28s ease;
+      z-index:90;
+    }
+    .drawer-backdrop.show{ opacity:1; visibility:visible; }
+
+    .mobile-drawer{
+      position:fixed;
+      top:0; left:0; bottom:0;
+      width:min(306px, 86vw);
+      background:var(--soft-white);
+      z-index:100;
+      transform:translateX(-102%);
+      visibility:hidden;
+      transition:transform .28s cubic-bezier(.4,0,.2,1), visibility .28s ease;
+      display:flex;
+      flex-direction:column;
+      padding:18px 16px 22px;
+      box-shadow:0 0 40px rgba(24,49,83,.22);
+      overflow-y:auto;
+    }
+    .mobile-drawer.open{ transform:translateX(0); visibility:visible; }
+
+    .drawer-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding-bottom:14px;
+      border-bottom:1px solid var(--line);
+      margin-bottom:14px;
+    }
+    .drawer-close{
+      width:40px; height:40px;
+      display:grid; place-items:center;
+      background:var(--cream);
+      border:1px solid var(--line);
+      border-radius:11px;
+      font-size:1.15rem;
+      color:var(--navy);
+      line-height:1;
+    }
+
+    .drawer-label{
+      font-size:.72rem;
+      font-weight:700;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color:var(--muted);
+      margin:16px 4px 8px;
+    }
+    .drawer-nav{ display:flex; flex-direction:column; gap:2px; }
+    .drawer-nav a{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:12px;
+      border-radius:11px;
+      font-weight:600;
+      font-size:.94rem;
+      color:#3c4a5c;
+    }
+    .drawer-nav a:hover,
+    .drawer-nav a:focus-visible{ background:var(--cream); color:var(--terracotta); }
+    .drawer-nav svg{ flex:0 0 20px; color:var(--navy); }
+
+    .drawer-actions{ display:flex; flex-direction:column; gap:9px; margin-top:6px; }
+
+    .drawer-foot{
+      margin-top:auto;
+      padding-top:18px;
+      font-size:.76rem;
+      color:var(--muted);
+      border-top:1px solid var(--line);
+    }
+
+    /* ---------- Hero ---------- */
+    .hero{
+      background:var(--cream);
+      padding:46px 0 54px;
+      border-bottom:1px solid rgba(24,49,83,.06);
+    }
+    .hero-grid{ display:grid; gap:34px; align-items:center; }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:7px 14px;
+      background:var(--soft-white);
+      border:1px solid var(--line);
+      border-radius:999px;
+      font-size:.76rem;
+      font-weight:700;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:var(--terracotta);
+    }
+    .eyebrow .dot{
+      width:7px; height:7px; border-radius:50%;
+      background:var(--terracotta);
+    }
+
+    .hero h1{
+      margin-top:18px;
+      font-size:clamp(1.95rem, 5.6vw, 3.15rem);
+      font-weight:800;
+      line-height:1.13;
+      letter-spacing:-.025em;
+    }
+    .hero h1 .accent{ color:var(--terracotta); }
+
+    .hero-lead{
+      margin-top:16px;
+      font-size:1.02rem;
+      color:#4a5666;
+      max-width:56ch;
+    }
+
+    .hero-cta{
+      margin-top:26px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+    }
+
+    .trust-row{
+      margin-top:26px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px 22px;
+    }
+    .trust-item{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-size:.86rem;
+      font-weight:600;
+      color:#3c4a5c;
+    }
+    .trust-item svg{ color:#2f7d52; flex:0 0 18px; }
+
+    /* Hero visual (decorative preview) */
+    .hero-visual{ position:relative; }
+    .shop-preview{
+      background:var(--soft-white);
+      border:1px solid var(--line);
+      border-radius:var(--radius-lg);
+      box-shadow:var(--shadow-md);
+      padding:20px;
+      max-width:430px;
+      margin-inline:auto;
+    }
+    .shop-preview-head{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding-bottom:14px;
+      border-bottom:1px dashed var(--line-strong);
+    }
+    .shop-avatar{
+      width:46px; height:46px; flex:0 0 46px;
+      display:grid; place-items:center;
+      background:var(--navy);
+      color:#fff;
+      border-radius:13px;
+      font-weight:800;
+      font-size:.95rem;
+    }
+    .shop-preview-head h3{ font-size:1rem; font-weight:700; }
+    .shop-preview-head .meta{ font-size:.78rem; color:var(--muted); }
+
+    .badge{
+      margin-left:auto;
+      padding:5px 11px;
+      border-radius:999px;
+      font-size:.7rem;
+      font-weight:700;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+      white-space:nowrap;
+    }
+    .badge-green{ background:var(--soft-green); color:#1f6b45; }
+
+    .rating-row{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      margin:14px 0 4px;
+      font-size:.83rem;
+      color:var(--muted);
+    }
+    .stars{ color:#c98a1f; letter-spacing:1px; font-size:.9rem; }
+
+    .preview-list{ margin:10px 0 16px; }
+    .preview-list li{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      padding:9px 0;
+      font-size:.9rem;
+      border-bottom:1px solid rgba(24,49,83,.06);
+    }
+    .preview-list li:last-child{ border-bottom:none; }
+    .preview-list li span:last-child{ font-weight:700; color:var(--navy); }
+
+    .float-chip{
+      position:absolute;
+      right:6px;
+      bottom:-16px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      background:var(--navy);
+      color:#fff;
+      padding:12px 16px;
+      border-radius:14px;
+      box-shadow:var(--shadow-md);
+      font-size:.82rem;
+      font-weight:600;
+      max-width:250px;
+    }
+    .float-chip svg{ flex:0 0 20px; color:#ffd88a; }
+    @media (max-width:479px){ .float-chip{ display:none; } }
+
+    @media (min-width:900px){
+      .hero{ padding:74px 0 84px; }
+      .hero-grid{ grid-template-columns:1.06fr .94fr; gap:52px; }
+      .shop-preview{ margin-inline:0 auto; }
+    }
+
+    /* ---------- Sections ---------- */
+    .section{ padding:56px 0; }
+    .section-cream{ background:var(--cream); }
+
+    .section-head{ max-width:660px; margin-bottom:32px; }
+    .section-head h2{
+      font-size:clamp(1.5rem, 3.4vw, 2.15rem);
+      font-weight:800;
+      letter-spacing:-.02em;
+    }
+    .section-head p{ margin-top:12px; color:#4a5666; font-size:.98rem; }
+
+    /* ---------- Feature cards ---------- */
+    .feature-grid{ display:grid; gap:16px; }
+    .feature-card{
+      background:var(--soft-white);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:22px 20px;
+      transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .feature-card:hover{
+      transform:translateY(-3px);
+      box-shadow:var(--shadow-sm);
+      border-color:var(--line-strong);
+    }
+    .icon-tile{
+      width:46px; height:46px;
+      display:grid; place-items:center;
+      background:var(--cream);
+      color:var(--navy);
+      border-radius:13px;
+      margin-bottom:15px;
+    }
+    .feature-card h3{ font-size:1rem; font-weight:700; margin-bottom:7px; }
+    .feature-card p{ font-size:.88rem; color:#5a6673; }
+
+    @media (min-width:600px){ .feature-grid{ grid-template-columns:repeat(2,1fr); gap:18px; } }
+    @media (min-width:1000px){ .feature-grid{ grid-template-columns:repeat(4,1fr); } }
+
+    /* ---------- Steps ---------- */
+    .steps{ display:grid; gap:18px; }
+    .step{
+      position:relative;
+      background:var(--soft-white);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:24px 20px 22px;
+    }
+    .step-num{
+      width:38px; height:38px;
+      display:grid; place-items:center;
+      border-radius:50%;
+      background:var(--navy);
+      color:#fff;
+      font-weight:800;
+      font-size:.9rem;
+      margin-bottom:14px;
+    }
+    .step h3{ font-size:1rem; font-weight:700; margin-bottom:7px; }
+    .step p{ font-size:.88rem; color:#5a6673; }
+
+    @media (min-width:760px){
+      .steps{ grid-template-columns:repeat(3,1fr); gap:22px; }
+      .steps .step:not(:last-child)::after{
+        content:"";
+        position:absolute;
+        top:43px;
+        right:-12px;
+        width:24px;
+        height:2px;
+        background:var(--line-strong);
+      }
+    }
+
+    /* ---------- Role cards ---------- */
+    .role-grid{ display:grid; gap:18px; }
+    .role-card{
+      display:flex;
+      flex-direction:column;
+      background:var(--soft-white);
+      border:1px solid var(--line);
+      border-radius:var(--radius-lg);
+      padding:26px 22px;
+      transition:transform .2s ease, box-shadow .2s ease;
+    }
+    .role-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow-sm); }
+    .role-card.highlight{
+      border-color:rgba(184,94,60,.35);
+      box-shadow:0 0 0 3px rgba(184,94,60,.07);
+    }
+    .role-tag{
+      align-self:flex-start;
+      padding:5px 12px;
+      border-radius:999px;
+      font-size:.7rem;
+      font-weight:700;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      background:var(--cream);
+      color:var(--terracotta);
+      margin-bottom:14px;
+    }
+    .role-card h3{ font-size:1.16rem; font-weight:800; }
+    .role-card > p{ margin-top:9px; font-size:.89rem; color:#5a6673; }
+
+    .role-list{ margin:16px 0 22px; display:grid; gap:9px; }
+    .role-list li{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      font-size:.87rem;
+      color:#3c4a5c;
+    }
+    .role-list svg{ flex:0 0 17px; margin-top:2px; color:#2f7d52; }
+
+    .role-card .btn{ margin-top:auto; }
+
+    @media (min-width:820px){ .role-grid{ grid-template-columns:repeat(3,1fr); gap:20px; } }
+
+    /* ---------- CTA band ---------- */
+    .cta-band{
+      background:var(--navy);
+      color:#fff;
+      border-radius:var(--radius-lg);
+      padding:36px 24px;
+      display:grid;
+      gap:24px;
+      align-items:center;
+    }
+    .cta-band h2{
+      color:#fff;
+      font-size:clamp(1.35rem, 3vw, 1.85rem);
+      font-weight:800;
+      letter-spacing:-.02em;
+    }
+    .cta-band p{
+      margin-top:10px;
+      color:rgba(255,255,255,.78);
+      font-size:.94rem;
+      max-width:52ch;
+    }
+    .cta-actions{ display:flex; flex-wrap:wrap; gap:12px; }
+
+    @media (min-width:860px){
+      .cta-band{ grid-template-columns:1.4fr auto; padding:46px 44px; }
+      .cta-actions{ justify-content:flex-end; }
+    }
+
+    /* ---------- Footer ---------- */
+    .site-footer{
+      background:#12253f;
+      color:rgba(255,255,255,.72);
+      padding:48px 0 0;
+      margin-top:56px;
+    }
+    .footer-grid{ display:grid; gap:32px; }
+    .footer-brand .brand-mark{ background:var(--terracotta); }
+    .footer-brand .brand-name{ color:#fff; }
+    .footer-brand .brand-slogan{ color:rgba(255,255,255,.6); }
+    .footer-about{ margin-top:14px; font-size:.86rem; max-width:34ch; }
+
+    .footer-col h4{
+      color:#fff;
+      font-size:.8rem;
+      font-weight:700;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      margin-bottom:14px;
+    }
+    .footer-col ul{ display:grid; gap:9px; }
+    .footer-col a{ font-size:.88rem; transition:color .2s; }
+    .footer-col a:hover{ color:#fff; }
+
+    .footer-bottom{
+      margin-top:36px;
+      padding:20px 0;
+      border-top:1px solid rgba(255,255,255,.12);
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px 18px;
+      justify-content:space-between;
+      font-size:.78rem;
+      color:rgba(255,255,255,.55);
+    }
+
+    @media (min-width:760px){
+      .footer-grid{ grid-template-columns:1.5fr 1fr 1fr 1fr; gap:40px; }
+    }
+
+    /* ---------- Accessibility ---------- */
+    :focus-visible{
+      outline:2.5px solid var(--terracotta);
+      outline-offset:3px;
+      border-radius:6px;
+    }
+    @media (prefers-reduced-motion:reduce){
+      html{ scroll-behavior:auto; }
+      *{ transition:none !important; animation:none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ============================ HEADER ============================ -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="Kirana 2.0 — Home">
+        <span class="brand-mark" aria-hidden="true">K</span>
+        <span class="brand-text">
+          <span class="brand-name">Kirana 2.0</span>
+          <span class="brand-slogan">Apna Kirana, Apno Ka Bharosa</span>
+        </span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#roles">User Roles</a>
+        <a href="#shopkeeper-cta">For Shopkeepers</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="pages/auth/login.html" class="btn btn-outline btn-sm">Login</a>
+        <div class="register-wrap">
+          <button type="button" class="btn btn-primary btn-sm" id="registerToggle"
+                  aria-expanded="false" aria-haspopup="true" aria-controls="registerMenu">
+            Register
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="register-menu" id="registerMenu" role="menu">
+            <a href="pages/auth/customer-register.html" role="menuitem">Customer Registration</a>
+            <a href="pages/auth/shopkeeper-register.html" role="menuitem">Shopkeeper Registration</a>
+          </div>
+        </div>
+      </div>
+
+      <button class="hamburger" id="hamburgerBtn" aria-label="Open navigation menu"
+              aria-expanded="false" aria-controls="mobileDrawer">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================= MOBILE DRAWER ======================= -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+  <aside class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation" aria-hidden="true">
+    <div class="drawer-head">
+      <a href="index.html" class="brand" aria-label="Kirana 2.0 — Home">
+        <span class="brand-mark" aria-hidden="true">K</span>
+        <span class="brand-text">
+          <span class="brand-name">Kirana 2.0</span>
+          <span class="brand-slogan">Apna Kirana, Apno Ka Bharosa</span>
+        </span>
+      </a>
+      <button type="button" class="drawer-close" id="drawerClose" aria-label="Close menu">&times;</button>
+    </div>
+
+    <p class="drawer-label">Explore</p>
+    <nav class="drawer-nav" aria-label="Mobile primary navigation">
+      <a href="#features">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+        Features
+      </a>
+      <a href="#how-it-works">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        How it works
+      </a>
+      <a href="#roles">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/></svg>
+        User Roles
+      </a>
+      <a href="#shopkeeper-cta">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
+        For Shopkeepers
+      </a>
+    </nav>
+
+    <p class="drawer-label">Account</p>
+    <div class="drawer-actions">
+      <a href="pages/auth/login.html" class="btn btn-outline btn-sm">Login</a>
+      <a href="pages/auth/customer-register.html" class="btn btn-primary btn-sm">Customer Registration</a>
+      <a href="pages/auth/shopkeeper-register.html" class="btn btn-accent btn-sm">Shopkeeper Registration</a>
+    </div>
+
+    <p class="drawer-foot">
+      Kirana 2.0 — Apna Kirana, Apno Ka Bharosa<br>
+      Frontend demo • LocalStorage powered
+    </p>
+  </aside>
+
+  <!-- ============================= MAIN ============================= -->
+  <main>
+
+    <!-- ---------------- HERO ---------------- -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow"><span class="dot" aria-hidden="true"></span> Local Grocery Marketplace</span>
+
+          <h1>Your neighbourhood kirana store, <span class="accent">now online.</span></h1>
+
+          <p class="hero-lead">
+            Kirana 2.0 connects nearby customers with trusted local grocery shops.
+            Discover shops around you, browse products, place orders and keep your
+            shop-wise khata — all from one simple platform.
+          </p>
+
+          <div class="hero-cta">
+            <a href="pages/auth/customer-register.html" class="btn btn-primary">Start Shopping</a>
+            <a href="pages/auth/shopkeeper-register.html" class="btn btn-outline">Register Your Shop</a>
+          </div>
+
+          <div class="trust-row">
+            <span class="trust-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+              Verified shopkeepers
+            </span>
+            <span class="trust-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+              Digital Khata
+            </span>
+            <span class="trust-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+              Loyalty tokens
+            </span>
+          </div>
+        </div>
+
+        <!-- Decorative shop preview -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="shop-preview">
+            <div class="shop-preview-head">
+              <div class="shop-avatar">SK</div>
+              <div>
+                <h3>Sharma Kirana Store</h3>
+                <p class="meta">0.8 km away · Open till 9 PM</p>
+              </div>
+              <span class="badge badge-green">Open</span>
+            </div>
+
+            <div class="rating-row">
+              <span class="stars">★★★★☆</span>
+              <span>4.2 · 128 reviews</span>
+            </div>
+
+            <ul class="preview-list">
+              <li><span>Atta (5 kg)</span><span>₹245</span></li>
+              <li><span>Sunflower Oil (1 L)</span><span>₹138</span></li>
+              <li><span>Toor Dal (1 kg)</span><span>₹165</span></li>
+            </ul>
+
+            <span class="btn btn-accent w-full" role="presentation">Add to Cart</span>
+          </div>
+
+          <div class="float-chip">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+            <span>+150 loyalty tokens on this order</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- FEATURES ---------------- -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Everything a local marketplace needs</h2>
+          <p>
+            From shop discovery to order invoices, Kirana 2.0 brings the everyday
+            kirana experience online — without losing the trust of your neighbourhood shop.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="icon-tile">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.6-3 7.7-7 9-4-1.3-7-4.4-7-9V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></svg>
+            </div>
+            <h3>Role-Based Access</h3>
+            <p>Separate interfaces and permissions for Customers, Shopkeepers and Admin — no overlap.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-tile">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            </div>
+            <h3>Nearby Shop Discovery</h3>
+            <p>Customers can explore grocery shops around them, view details and check available products.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-tile">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
+            </div>
+            <h3>Product &amp; Inventory</h3>
+            <p>Shopkeepers can add products, update prices and manage stock quantities with ease.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-tile">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.8h7.6a2 2 0 0 0 2-1.6L21 8H6"/></svg>
+            </div>
+            <h3>Order Management</h3>
+            <p>Place orders, track status and receive them in the shopkeeper dashboard in real time.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-tile">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg>
+            </div>
+            <h3>Digital Khata</h3>
+            <p>Shop-wise credit records maintained digitally, visible to both customer and shopkeeper.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-tile">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+            </div>
+            <h3>Loyalty Tokens</h3>
+            <p>Earn tokens on eligible orders and unlock Khata access with a minimum token balance.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-tile">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+            <h3>Ratings &amp; Reviews</h3>
+            <p>Customers share their shopping experience while shopkeepers view genuine feedback.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-tile">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+            </div>
+            <h3>Admin Approval</h3>
+            <p>Every shopkeeper application is reviewed and approved by the Admin before activation.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- HOW IT WORKS ---------------- -->
+    <section class="section section-cream" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <h2>How Kirana 2.0 works</h2>
+          <p>Three simple steps from registration to your first order.</p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <div class="step-num">1</div>
+            <h3>Register your account</h3>
+            <p>Customers create an account instantly. Shopkeepers submit their shop details for Admin approval.</p>
+          </article>
+
+          <article class="step">
+            <div class="step-num">2</div>
+            <h3>Explore &amp; order</h3>
+            <p>Browse nearby shops, search products, add items to your cart and place an order with your preferred payment option.</p>
+          </article>
+
+          <article class="step">
+            <div class="step-num">3</div>
+            <h3>Track, review &amp; save</h3>
+            <p>Track your orders, download invoices, earn loyalty tokens, maintain your khata and share reviews.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- ROLES ---------------- -->
+    <section class="section" id="roles">
+      <div class="container">
+        <div class="section-head">
+          <h2>One platform, three roles</h2>
+          <p>Each user gets their own dashboard and only the features meant for their role.</p>
+        </div>
+
+        <div class="role-grid">
+          <article class="role-card">
+            <span class="role-tag">Customer</span>
+            <h3>Shop from your neighbourhood</h3>
+            <p>Discover shops, order products and manage your credit records.</p>
+            <ul class="role-list">
+              <li>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                Browse shops &amp; product categories
+              </li>
+              <li>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                Cart, checkout &amp; order invoices
+              </li>
+              <li>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                Loyalty tokens &amp; digital khata
+              </li>
+            </ul>
+            <a href="pages/auth/customer-register.html" class="btn btn-outline btn-sm">Register as Customer</a>
+          </article>
+
+          <article class="role-card highlight">
+            <span class="role-tag">Shopkeeper</span>
+            <h3>Take your shop online</h3>
+            <p>Manage products, orders, sales and customer credit in one dashboard.</p>
+            <ul class="role-list">
+              <li>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                Add &amp; manage products and stock
+              </li>
+              <li>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                Receive and process customer orders
+              </li>
+              <li>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                Sales reports &amp; customer khata
+              </li>
+            </ul>
+            <a href="pages/auth/shopkeeper-register.html" class="btn btn-primary btn-sm">Register as Shopkeeper</a>
+          </article>
+
+          <article class="role-card">
+            <span class="role-tag">Admin</span>
+            <h3>Keep the platform trusted</h3>
+            <p>Approve shopkeepers and monitor platform activity.</p>
+            <ul class="role-list">
+              <li>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                Review shopkeeper applications
+              </li>
+              <li>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                View customer &amp; shopkeeper records
+              </li>
+              <li>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                Reports &amp; support management
+              </li>
+            </ul>
+            <a href="pages/auth/login.html" class="btn btn-outline btn-sm">Admin Login</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- SHOPKEEPER CTA ---------------- -->
+    <section class="section" id="shopkeeper-cta" style="padding-top:0;">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2>Apna Kirana, Apno Ka Bharosa</h2>
+            <p>
+              Bring your kirana shop online in minutes. Register your business,
+              get Admin approval and start receiving orders from customers nearby.
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a href="pages/auth/shopkeeper-register.html" class="btn btn-accent">Register Your Shop</a>
+            <a href="pages/auth/login.html" class="btn btn-ghost-light">Already registered? Login</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="brand" aria-label="Kirana 2.0 — Home">
+            <span class="brand-mark" aria-hidden="true">K</span>
+            <span class="brand-text">
+              <span class="brand-name">Kirana 2.0</span>
+              <span class="brand-slogan">Apna Kirana, Apno Ka Bharosa</span>
+            </span>
+          </a>
+          <p class="footer-about">
+            A web-based local grocery marketplace connecting nearby customers
+            with trusted kirana shops.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Customer</h4>
+          <ul>
+            <li><a href="pages/auth/customer-register.html">Register</a></li>
+            <li><a href="pages/auth/login.html">Login</a></li>
+            <li><a href="pages/customer/dashboard.html">Dashboard</a></li>
+            <li><a href="pages/customer/my-orders.html">My Orders</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Shopkeeper</h4>
+          <ul>
+            <li><a href="pages/auth/shopkeeper-register.html">Register Shop</a></li>
+            <li><a href="pages/auth/login.html">Login</a></li>
+            <li><a href="pages/shopkeeper/dashboard.html">Dashboard</a></li>
+            <li><a href="pages/shopkeeper/pending-approval.html">Approval Status</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="pages/customer/support.html">Help &amp; Support</a></li>
+            <li><a href="pages/customer/feedback.html">Feedback</a></li>
+            <li><a href="pages/auth/forgot-password.html">Forgot Password</a></li>
+            <li><a href="pages/auth/verify-otp.html">OTP Verification</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; <span id="footerYear">2025</span> Kirana 2.0. All rights reserved.</span>
+        <span>Frontend demonstration · HTML, CSS, JavaScript &amp; LocalStorage</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================ SCRIPT ============================ -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ---------- Elements ---------- */
+      var body         = document.body;
+      var drawer       = document.getElementById("mobileDrawer");
+      var backdrop     = document.getElementById("drawerBackdrop");
+      var hamburger    = document.getElementById("hamburgerBtn");
+      var drawerClose  = document.getElementById("drawerClose");
+      var registerBtn  = document.getElementById("registerToggle");
+      var registerMenu = document.getElementById("registerMenu");
+      var footerYear   = document.getElementById("footerYear");
+
+      /* ---------- Mobile drawer ---------- */
+      function openDrawer() {
+        drawer.classList.add("open");
+        backdrop.hidden = false;
+        // allow the browser to register the un-hide before animating
+        requestAnimationFrame(function () {
+          backdrop.classList.add("show");
+        });
+        body.classList.add("no-scroll");
+        drawer.setAttribute("aria-hidden", "false");
+        hamburger.setAttribute("aria-expanded", "true");
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove("open");
+        backdrop.classList.remove("show");
+        body.classList.remove("no-scroll");
+        drawer.setAttribute("aria-hidden", "true");
+        hamburger.setAttribute("aria-expanded", "false");
+
+        window.setTimeout(function () {
+          if (!backdrop.classList.contains("show")) {
+            backdrop.hidden = true;
+          }
+        }, 300);
+      }
+
+      if (hamburger) {
+        hamburger.addEventListener("click", function () {
+          if (drawer.classList.contains("open")) {
+            closeDrawer();
+          } else {
+            openDrawer();
+          }
+        });
+      }
+
+      if (drawerClose) {
+        drawerClose.addEventListener("click", closeDrawer);
+      }
+
+      if (backdrop) {
+        backdrop.addEventListener("click", closeDrawer);
+      }
+
+      // Close drawer when any link inside it is clicked
+      drawer.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", closeDrawer);
+      });
+
+      /* ---------- Register dropdown ---------- */
+      function closeRegisterMenu() {
+        registerMenu.classList.remove("open");
+        registerBtn.setAttribute("aria-expanded", "false");
+      }
+
+      if (registerBtn && registerMenu) {
+        registerBtn.addEventListener("click", function (event) {
+          event.stopPropagation();
+          var isOpen = registerMenu.classList.toggle("open");
+          registerBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        });
+
+        registerMenu.addEventListener("click", function (event) {
+          event.stopPropagation();
+        });
+
+        document.addEventListener("click", closeRegisterMenu);
+      }
+
+      /* ---------- Keyboard handling ---------- */
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          if (drawer.classList.contains("open")) closeDrawer();
+          if (registerMenu && registerMenu.classList.contains("open")) closeRegisterMenu();
+        }
+      });
+
+      /* ---------- Smooth close on resize to desktop ---------- */
+      var resizeTimer;
+      window.addEventListener("resize", function () {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(function () {
+          if (window.innerWidth >= 900 && drawer.classList.contains("open")) {
+            closeDrawer();
+          }
+        }, 150);
+      });
+
+      /* ---------- Footer year ---------- */
+      if (footerYear) {
+        footerYear.textContent = new Date().getFullYear();
+      }
+    })();
+  </script>
+
+</body>
+</html>

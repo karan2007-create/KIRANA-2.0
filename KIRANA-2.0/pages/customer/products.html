@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products - Kirana 2.0</title>
+  
+  <style>
+    /* ============================================================
+       KIRANA 2.0 - CUSTOMER PRODUCTS
+       ============================================================ */
+    :root {
+      --navy: #183153;
+      --cream: #F5EFE3;
+      --soft-white: #FFFEFA;
+      --terracotta: #B85E3C;
+      --charcoal: #252525;
+      --muted: #777777;
+      --gold: #EAB308;
+      --line: #e0e0e0;
+      --sidebar-width: 260px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ----- SIDEBAR ----- */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--navy);
+      color: var(--soft-white);
+      position: fixed;
+      top: 16px; left: 16px; bottom: 16px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+    .sidebar-brand {
+      display: flex; flex-direction: column; align-items: center;
+      margin-bottom: 24px; text-align: center; color: var(--soft-white); text-decoration: none;
+    }
+    .sidebar-brand svg { color: var(--terracotta); margin-bottom: 8px; }
+    .sidebar-brand h1 { font-size: 1.3rem; font-weight: 800; letter-spacing: 1px; }
+    .sidebar-brand p { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 4px; }
+
+    .nav-menu { list-style: none; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-link {
+      display: flex; align-items: center; gap: 14px;
+      padding: 12px 16px; border-radius: 10px;
+      color: rgba(255,255,255,0.75); text-decoration: none;
+      font-weight: 500; font-size: 0.95rem; transition: all 0.2s ease;
+    }
+    .nav-link:hover { color: white; }
+    .nav-link.active { background-color: var(--soft-white); color: var(--navy); font-weight: 600; }
+    .nav-link svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+    .btn-logout {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 12px; margin-top: 10px;
+      background: transparent; border: 1px solid rgba(255,255,255,0.2);
+      color: white; border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+    .btn-logout:hover { background: rgba(255,255,255,0.1); }
+
+    /* ----- MAIN CONTENT ----- */
+    .main-content {
+      flex: 1; margin-left: calc(var(--sidebar-width) + 32px);
+      padding: 16px 24px 40px 0; display: flex; flex-direction: column;
+    }
+
+    /* ----- TOPBAR ----- */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; background: var(--soft-white);
+      padding: 12px 24px; border-radius: 50px; box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+    .hamburger { display: none; background: transparent; border: none; cursor: pointer; }
+    
+    .search-bar {
+      display: flex; align-items: center; gap: 10px; flex: 1; max-width: 400px;
+    }
+    .search-bar input {
+      width: 100%; border: none; outline: none; background: transparent;
+      font-size: 0.95rem;
+    }
+
+    .topbar-right { display: flex; align-items: center; gap: 20px; }
+    .icon-btn { background: transparent; border: none; cursor: pointer; position: relative; color: var(--navy); }
+    .badge {
+      position: absolute; top: -6px; right: -8px;
+      background: var(--terracotta); color: white;
+      font-size: 0.65rem; font-weight: bold;
+      width: 18px; height: 18px; border-radius: 50%;
+      display: grid; place-items: center;
+    }
+    .avatar-circle {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--navy); color: white;
+      display: grid; place-items: center; font-weight: bold; font-size: 0.9rem;
+    }
+
+    /* ----- FILTERS ----- */
+    .category-filters {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 24px;
+      scrollbar-width: none;
+    }
+    .category-filters::-webkit-scrollbar { display: none; }
+    .filter-btn {
+      background: var(--soft-white); border: 1px solid var(--line);
+      padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;
+      color: var(--navy); cursor: pointer; white-space: nowrap; transition: 0.2s;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      background: var(--navy); color: white; border-color: var(--navy);
+    }
+
+    /* ----- PRODUCTS GRID ----- */
+    .products-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px;
+    }
+
+    .product-card {
+      background: var(--soft-white); border-radius: 16px; padding: 16px;
+      position: relative; display: flex; flex-direction: column;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+
+    .product-img-wrap {
+      height: 160px; width: 100%; border-radius: 12px; overflow: hidden; margin-bottom: 12px;
+      background: var(--cream); display: flex; align-items: center; justify-content: center;
+    }
+    .product-img { width: 100%; height: 100%; object-fit: cover; }
+
+    .product-title { font-size: 0.95rem; font-weight: 700; color: var(--navy); margin-bottom: 2px; }
+    .product-shop { font-size: 0.75rem; color: var(--muted); margin-bottom: 8px; }
+    
+    .product-price-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .price { font-size: 1.1rem; font-weight: 800; color: var(--charcoal); }
+    .unit { font-size: 0.75rem; color: var(--muted); font-weight: 500; }
+
+    .btn-add-cart {
+      background: var(--terracotta); color: white; border: none;
+      padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer; width: 100%;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.2s; font-size: 0.9rem;
+    }
+    .btn-add-cart:hover { background: #a45032; }
+    .btn-add-cart:disabled { background: var(--muted); cursor: not-allowed; }
+
+    .empty-state { text-align: center; padding: 40px; grid-column: 1 / -1; color: var(--muted); }
+
+    /* Backdrop */
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; display: none; opacity: 0; transition: opacity 0.3s; }
+    .backdrop.show { display: block; opacity: 1; }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-110%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 16px; }
+      .hamburger { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <h1>KIRANA 2.0</h1>
+      <p>Apna Kirana, Apno Ka Bharosa</p>
+    </a>
+
+    <ul class="nav-menu">
+      <li><a href="dashboard.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a></li>
+      <li><a href="products.html" class="nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Products</a></li>
+      <li><a href="shops.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>Shops</a></li>
+      <li><a href="my-orders.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>My Orders</a></li>
+      <li><a href="profile.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profile</a></li>
+    </ul>
+
+    <button class="btn-logout" onclick="logout()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:16px; flex:1;">
+        <button class="hamburger" id="menuBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        
+        <div class="search-bar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Search for products..." oninput="filterProducts()">
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button class="icon-btn" onclick="window.location.href='cart.html'">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="badge" id="cartCount">0</span>
+        </button>
+        <div class="avatar-circle" onclick="window.location.href='profile.html'">C</div>
+      </div>
+    </header>
+
+    <!-- FILTERS -->
+    <div class="category-filters" id="filterContainer">
+      <button class="filter-btn active" onclick="setFilter('All', this)">All Products</button>
+      <button class="filter-btn" onclick="setFilter('Vegetables', this)">Vegetables</button>
+      <button class="filter-btn" onclick="setFilter('Fruits', this)">Fruits</button>
+      <button class="filter-btn" onclick="setFilter('Dairy & Bakery', this)">Dairy & Bakery</button>
+      <button class="filter-btn" onclick="setFilter('Grains & Pulses', this)">Grains & Pulses</button>
+      <button class="filter-btn" onclick="setFilter('Packaged Foods', this)">Packaged Foods</button>
+    </div>
+
+    <!-- PRODUCTS GRID -->
+    <div class="products-grid" id="productsGrid">
+      <!-- JS will inject products here -->
+    </div>
+
+  </main>
+
+  <script>
+    let allProducts = [];
+    let currentFilter = 'All';
+    let currentSearch = '';
+
+    // 1. Session Check & Mobile Menu
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = JSON.parse(localStorage.getItem('kc_session'));
+      if (!session || session.role !== 'customer') {
+        alert('Please login to view products.');
+        window.location.href = '../auth/login.html';
+        return;
+      }
+      
+      const menuBtn = document.getElementById('menuBtn');
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('backdrop');
+      menuBtn.addEventListener('click', () => { sidebar.classList.toggle('open'); backdrop.classList.toggle('show'); });
+      backdrop.addEventListener('click', () => { sidebar.classList.remove('open'); backdrop.classList.remove('show'); });
+
+      loadData(session);
+    });
+
+    // 2. Load Data
+    function loadData(session) {
+      document.getElementById('cartCount').textContent = getCartCount();
+
+      // Get all products from LocalStorage
+      allProducts = JSON.parse(localStorage.getItem('kc_products')) || [];
+      const shops = JSON.parse(localStorage.getItem('kc_shops')) || [];
+
+      // If no products exist in the system, inject some dummy products for demo
+      if (allProducts.length === 0) {
+        allProducts = [
+          { id: 'd1', shopId: 's_1', name: 'Fresh Tomatoes', category: 'Vegetables', price: 40, unit: '1 kg', stock: 50, image: 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=300&q=80' },
+          { id: 'd2', shopId: 's_1', name: 'Amul Milk', category: 'Dairy & Bakery', price: 52, unit: '1 L', stock: 20, image: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=300&q=80' },
+          { id: 'd3', shopId: 's_1', name: 'Banana', category: 'Fruits', price: 60, unit: '1 kg', stock: 15, image: 'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=300&q=80' },
+          { id: 'd4', shopId: 's_1', name: 'Basmati Rice', category: 'Grains & Pulses', price: 120, unit: '1 kg', stock: 0, image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=300&q=80' }
+        ];
+      }
+
+      // Attach shop names to products
+      allProducts.forEach(p => {
+        const shop = shops.find(s => s.id === p.shopId);
+        p.shopName = shop ? shop.name : 'Local Kirana Store';
+      });
+
+      renderProducts();
+    }
+
+    // 3. Render Products
+    function renderProducts() {
+      const grid = document.getElementById('productsGrid');
+      let html = '';
+
+      const filtered = allProducts.filter(p => {
+        const matchCategory = currentFilter === 'All' || p.category === currentFilter;
+        const matchSearch = p.name.toLowerCase().includes(currentSearch.toLowerCase());
+        return matchCategory && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><h3>No products found</h3><p>Try adjusting your search or filters.</p></div>`;
+        return;
+      }
+
+      filtered.forEach(prod => {
+        const isOutOfStock = prod.stock <= 0;
+        const imgSrc = prod.image || 'https://via.placeholder.com/200?text=No+Image';
+
+        html += `
+          <div class="product-card">
+            <div class="product-img-wrap">
+              <img src="${imgSrc}" alt="${prod.name}" class="product-img">
+            </div>
+            <h3 class="product-title">${prod.name}</h3>
+            <div class="product-shop">📍 ${prod.shopName}</div>
+            
+            <div class="product-price-row">
+              <div class="price">₹${prod.price} <span class="unit">/ ${prod.unit}</span></div>
+            </div>
+            
+            <button class="btn-add-cart" onclick="addToCart('${prod.id}')" ${isOutOfStock ? 'disabled' : ''}>
+              ${isOutOfStock ? 'Out of Stock' : `
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                Add to Cart
+              `}
+            </button>
+          </div>
+        `;
+      });
+
+      grid.innerHTML = html;
+    }
+
+    // 4. Filter & Search Logic
+    function setFilter(category, btn) {
+      currentFilter = category;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderProducts();
+    }
+
+    function filterProducts() {
+      currentSearch = document.getElementById('searchInput').value;
+      renderProducts();
+    }
+
+    // 5. Cart Logic
+    function getCartCount() {
+      const cart = JSON.parse(localStorage.getItem('kc_cart')) || [];
+      return cart.reduce((sum, item) => sum + item.quantity, 0);
+    }
+
+    function addToCart(productId) {
+      const product = allProducts.find(p => p.id === productId);
+      if (!product) return;
+
+      let cart = JSON.parse(localStorage.getItem('kc_cart')) || [];
+      const existing = cart.find(item => item.productId === productId);
+
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({
+          productId: product.id,
+          shopId: product.shopId,
+          name: product.name,
+          price: product.price,
+          unit: product.unit,
+          quantity: 1,
+          image: product.image
+        });
+      }
+
+      localStorage.setItem('kc_cart', JSON.stringify(cart));
+      document.getElementById('cartCount').textContent = getCartCount();
+      alert(`${product.name} added to cart!`);
+    }
+
+    function logout() {
+      localStorage.removeItem('kc_session');
+      window.location.href = '../auth/login.html';
+    }
+  </script>
+</body>
+</html>

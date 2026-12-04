@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pending Approval - Kirana 2.0</title>
+  
+  <style>
+    /* ============================================================
+       KIRANA 2.0 - PENDING APPROVAL (SHOPKEEPER)
+       ============================================================ */
+    :root {
+      --navy: #183153;
+      --cream: #F5EFE3;
+      --soft-white: #FFFEFA;
+      --terracotta: #B85E3C;
+      --charcoal: #252525;
+      --muted: #777777;
+      --line: #e0e0e0;
+      --amber: #FFF0C2;
+      --amber-text: #92400e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    /* Main Card */
+    .status-card {
+      background: var(--soft-white);
+      width: 100%;
+      max-width: 480px;
+      padding: 40px 32px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+      border: 1px solid rgba(0,0,0,0.03);
+      text-align: center;
+    }
+
+    /* Icon */
+    .status-icon {
+      width: 80px;
+      height: 80px;
+      background: var(--amber);
+      color: var(--amber-text);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+    }
+
+    .status-card h2 {
+      font-size: 1.5rem; color: var(--navy); margin-bottom: 10px; font-weight: 700;
+    }
+    
+    .status-card p {
+      color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px;
+    }
+
+    /* Shop Details Box */
+    .shop-info {
+      background: var(--cream);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 24px;
+      text-align: left;
+      border: 1px solid var(--line);
+    }
+    .shop-info h4 { font-size: 0.85rem; color: var(--navy); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .shop-info p { font-size: 0.9rem; color: var(--charcoal); margin-bottom: 4px; }
+    .shop-info p:last-child { margin-bottom: 0; }
+    .shop-info span { font-weight: 600; }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .btn {
+      width: 100%; padding: 12px; border-radius: 10px; font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; transition: all 0.2s; text-decoration: none; display: inline-block;
+      border: none;
+    }
+    .btn-primary { background: var(--navy); color: white; }
+    .btn-primary:hover { background: #12253f; }
+    
+    .btn-outline { background: transparent; color: var(--navy); border: 1.5px solid var(--line); }
+    .btn-outline:hover { border-color: var(--navy); background: rgba(24,49,83,0.02); }
+
+    /* Demo Helper */
+    .demo-helper {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--line);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .btn-demo {
+      background: var(--terracotta); color: white; margin-top: 8px;
+      padding: 8px 16px; border-radius: 6px; font-size: 0.8rem; border: none; cursor: pointer;
+    }
+    .btn-demo:hover { background: #a45032; }
+  </style>
+</head>
+<body>
+
+  <div class="status-card">
+    
+    <!-- Clock Icon -->
+    <div class="status-icon">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </div>
+
+    <h2>Application Under Review</h2>
+    <p>Thank you for registering on Kirana 2.0. Our admin team is currently reviewing your shop details. This usually takes up to 24 hours.</p>
+
+    <!-- Dynamic Shop Info -->
+    <div class="shop-info" id="shopDetailsBox" style="display: none;">
+      <h4>Your Shop Details</h4>
+      <p>Shop Name: <span id="dispShopName">Loading...</span></p>
+      <p>Owner: <span id="dispOwnerName">Loading...</span></p>
+      <p>Status: <span style="color: var(--amber-text);">Pending Approval</span></p>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" onclick="checkStatus()">Check Status</button>
+      <a href="../auth/login.html" class="btn btn-outline" onclick="logout()">Logout</a>
+    </div>
+
+    <!-- DEMO SECTION (To test without Admin Panel) -->
+    <div class="demo-helper">
+      <p>Developer Testing: Use this button to simulate Admin Approval.</p>
+      <button class="btn-demo" onclick="simulateApproval()">Simulate Admin Approval</button>
+    </div>
+
+  </div>
+
+  <script>
+    // Session check and data load
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = JSON.parse(localStorage.getItem('kc_session'));
+      
+      // If not logged in or not a shopkeeper, redirect to login
+      if (!session || session.role !== 'shopkeeper') {
+        window.location.href = '../auth/login.html';
+        return;
+      }
+
+      // Fetch shop details
+      const shops = JSON.parse(localStorage.getItem('kc_shops')) || [];
+      const userShop = shops.find(s => s.id === session.shopId);
+
+      if (userShop) {
+        document.getElementById('dispShopName').textContent = userShop.name;
+        document.getElementById('dispOwnerName').textContent = session.name;
+        document.getElementById('shopDetailsBox').style.display = 'block';
+      } else {
+        // Edge case: Shop record missing
+        alert('Shop details not found. Please register again or contact support.');
+        logout();
+      }
+    });
+
+    // Logout Function
+    function logout() {
+      localStorage.removeItem('kc_session');
+      window.location.href = '../auth/login.html';
+    }
+
+    // Check Status Function (Manual check)
+    function checkStatus() {
+      const session = JSON.parse(localStorage.getItem('kc_session'));
+      const shops = JSON.parse(localStorage.getItem('kc_shops')) || [];
+      const userShop = shops.find(s => s.id === session.shopId);
+
+      if (userShop) {
+        if (userShop.status === 'approved') {
+          alert('Great news! Your shop has been approved. Redirecting to dashboard...');
+          window.location.href = 'dashboard.html';
+        } else if (userShop.status === 'rejected') {
+          alert('Sorry, your application was rejected. Please contact support for more details.');
+        } else {
+          alert('Your application is still pending. Please wait for Admin approval.');
+        }
+      }
+    }
+
+    // Simulate Admin Approval (For testing only)
+    function simulateApproval() {
+      const session = JSON.parse(localStorage.getItem('kc_session'));
+      const shops = JSON.parse(localStorage.getItem('kc_shops')) || [];
+      const shopIndex = shops.findIndex(s => s.id === session.shopId);
+
+      if (shopIndex > -1) {
+        shops[shopIndex].status = 'approved';
+        localStorage.setItem('kc_shops', JSON.stringify(shops));
+        alert('DEMO: Admin has approved your shop! Click Check Status to continue.');
+      }
+    }
+  </script>
+</body>
+</html>

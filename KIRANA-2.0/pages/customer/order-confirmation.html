@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Confirmed - Kirana 2.0</title>
+  
+  <style>
+    /* ============================================================
+       KIRANA 2.0 - ORDER CONFIRMATION
+       ============================================================ */
+    :root {
+      --navy: #183153;
+      --cream: #F5EFE3;
+      --soft-white: #FFFEFA;
+      --terracotta: #B85E3C;
+      --charcoal: #252525;
+      --muted: #777777;
+      --soft-green: #DDF1E3;
+      --green: #166534;
+      --line: #e0e0e0;
+      --sidebar-width: 260px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ----- SIDEBAR ----- */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--navy);
+      color: var(--soft-white);
+      position: fixed;
+      top: 16px; left: 16px; bottom: 16px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+    .sidebar-brand { display: flex; flex-direction: column; align-items: center; margin-bottom: 24px; text-align: center; color: var(--soft-white); text-decoration: none; }
+    .sidebar-brand svg { color: var(--terracotta); margin-bottom: 8px; }
+    .sidebar-brand h1 { font-size: 1.3rem; font-weight: 800; letter-spacing: 1px; }
+    .sidebar-brand p { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 4px; }
+
+    .nav-menu { list-style: none; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-link { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 10px; color: rgba(255,255,255,0.75); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: all 0.2s ease; }
+    .nav-link:hover { color: white; }
+    .nav-link.active { background-color: var(--soft-white); color: var(--navy); font-weight: 600; }
+    .nav-link svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+    .btn-logout { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; margin-top: 10px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    .btn-logout:hover { background: rgba(255,255,255,0.1); }
+
+    /* ----- MAIN CONTENT ----- */
+    .main-content { flex: 1; margin-left: calc(var(--sidebar-width) + 32px); padding: 16px 24px 40px 0; display: flex; flex-direction: column; }
+    
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; background: var(--soft-white); padding: 12px 24px; border-radius: 50px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+    .hamburger { display: none; background: transparent; border: none; cursor: pointer; }
+    .page-title h2 { font-size: 1.2rem; color: var(--navy); }
+    .topbar-right { display: flex; align-items: center; gap: 20px; }
+    .avatar-circle { width: 36px; height: 36px; border-radius: 50%; background: var(--navy); color: white; display: grid; place-items: center; font-weight: bold; font-size: 0.9rem; }
+
+    /* ----- CONFIRMATION CARD ----- */
+    .confirmation-wrapper {
+      display: flex; justify-content: center; align-items: center; flex: 1;
+    }
+
+    .confirm-card {
+      background: var(--soft-white); border-radius: 20px; padding: 40px;
+      width: 100%; max-width: 600px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+
+    .success-icon {
+      width: 80px; height: 80px; background: var(--soft-green); color: var(--green);
+      border-radius: 50%; display: grid; place-items: center; margin: 0 auto 20px;
+    }
+
+    .confirm-card h1 { font-size: 1.8rem; color: var(--navy); margin-bottom: 8px; }
+    .confirm-card p { color: var(--muted); font-size: 0.95rem; margin-bottom: 32px; }
+
+    /* Details Box */
+    .order-details-box {
+      background: var(--cream); border-radius: 12px; padding: 20px;
+      text-align: left; margin-bottom: 32px;
+    }
+    .detail-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.9rem; }
+    .detail-row:last-child { margin-bottom: 0; padding-top: 12px; border-top: 1px dashed var(--line); font-weight: 700; color: var(--navy); }
+    .detail-label { color: var(--muted); }
+    .detail-value { font-weight: 600; color: var(--charcoal); text-align: right; max-width: 60%; }
+
+    /* Action Buttons */
+    .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: 12px 24px; border-radius: 10px; font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; border: none; transition: 0.2s; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary { background: var(--terracotta); color: white; }
+    .btn-primary:hover { background: #a45032; }
+    .btn-outline { background: transparent; color: var(--navy); border: 1.5px solid var(--line); }
+    .btn-outline:hover { background: #f0f0f0; border-color: var(--navy); }
+
+    /* Backdrop */
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; display: none; opacity: 0; transition: opacity 0.3s; }
+    .backdrop.show { display: block; opacity: 1; }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-110%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 16px; }
+      .hamburger { display: block; }
+      .confirm-card { padding: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <h1>KIRANA 2.0</h1>
+      <p>Apna Kirana, Apno Ka Bharosa</p>
+    </a>
+    <ul class="nav-menu">
+      <li><a href="dashboard.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a></li>
+      <li><a href="products.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Products</a></li>
+      <li><a href="my-orders.html" class="nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>My Orders</a></li>
+    </ul>
+    <button class="btn-logout" onclick="logout()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <button class="hamburger" id="menuBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <div class="page-title"><h2>Order Confirmation</h2></div>
+      </div>
+      <div class="topbar-right"><div class="avatar-circle">C</div></div>
+    </header>
+
+    <div class="confirmation-wrapper">
+      <div class="confirm-card">
+        
+        <div class="success-icon">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+
+        <h1>Order Placed Successfully!</h1>
+        <p>Thank you for shopping with Kirana 2.0. Your order has been sent to the shopkeeper.</p>
+
+        <div class="order-details-box" id="orderDetailsBox">
+          <!-- Details injected via JS -->
+          <div class="detail-row">
+            <span class="detail-label">Loading details...</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <a href="my-orders.html" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            View My Orders
+          </a>
+          <a href="products.html" class="btn btn-outline">Continue Shopping</a>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = JSON.parse(localStorage.getItem('kc_session'));
+      if (!session || session.role !== 'customer') {
+        window.location.href = '../auth/login.html';
+        return;
+      }
+
+      // Mobile Menu
+      const menuBtn = document.getElementById('menuBtn');
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('backdrop');
+      menuBtn.addEventListener('click', () => { sidebar.classList.toggle('open'); backdrop.classList.toggle('show'); });
+      backdrop.addEventListener('click', () => { sidebar.classList.remove('open'); backdrop.classList.remove('show'); });
+
+      // Load Order Details from URL
+      const urlParams = new URLSearchParams(window.location.search);
+      const orderId = urlParams.get('id');
+
+      if (orderId) {
+        loadOrderDetails(orderId);
+      } else {
+        document.getElementById('orderDetailsBox').innerHTML = `<div class="detail-row"><span class="detail-label" style="color:red;">Order ID not found.</span></div>`;
+      }
+    });
+
+    function loadOrderDetails(id) {
+      const allOrders = JSON.parse(localStorage.getItem('kc_orders')) || [];
+      const order = allOrders.find(o => o.id === id);
+
+      if (!order) {
+        document.getElementById('orderDetailsBox').innerHTML = `<div class="detail-row"><span class="detail-label" style="color:red;">Order not found in records.</span></div>`;
+        return;
+      }
+
+      // Get Shop Name
+      const shops = JSON.parse(localStorage.getItem('kc_shops')) || [];
+      const shop = shops.find(s => s.id === order.shopId);
+      const shopName = shop ? shop.name : 'Local Kirana Store';
+
+      // Format Date
+      const orderDate = new Date(order.date).toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      // Build HTML
+      let html = `
+        <div class="detail-row">
+          <span class="detail-label">Order ID</span>
+          <span class="detail-value">${order.id}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Shop Name</span>
+          <span class="detail-value">${shopName}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Date & Time</span>
+          <span class="detail-value">${orderDate}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Payment Method</span>
+          <span class="detail-value">${order.paymentMethod}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Delivery Address</span>
+          <span class="detail-value" style="font-size:0.85rem; font-weight:normal;">${order.address}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Total Amount</span>
+          <span class="detail-value" style="color:var(--terracotta); font-size:1.1rem;">₹${order.total}</span>
+        </div>
+      `;
+
+      document.getElementById('orderDetailsBox').innerHTML = html;
+    }
+
+    function logout() {
+      localStorage.removeItem('kc_session');
+      window.location.href = '../auth/login.html';
+    }
+  </script>
+</body>
+</html>

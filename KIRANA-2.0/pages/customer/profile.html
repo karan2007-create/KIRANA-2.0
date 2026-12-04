@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - Kirana 2.0</title>
+  <link rel="stylesheet" href="../../global/global.css">
+  
+  <style>
+    /* ============================================================
+       KIRANA 2.0 - CUSTOMER PROFILE
+       ============================================================ */
+    :root {
+      --navy: #183153;
+      --cream: #F5EFE3;
+      --soft-white: #FFFEFA;
+      --terracotta: #B85E3C;
+      --charcoal: #252525;
+      --muted: #777777;
+      --soft-green: #DDF1E3;
+      --amber: #FFF0C2;
+      --light-red: #F8DEDA;
+      --gold: #EAB308;
+      --sidebar-width: 280px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--cream);
+      color: var(--charcoal);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ---------- SIDEBAR (same as dashboard) ---------- */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--navy);
+      color: var(--soft-white);
+      position: fixed;
+      top: 16px; left: 16px; bottom: 16px;
+      border-radius: 20px;
+      display: flex; flex-direction: column;
+      padding: 24px 16px;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+    .sidebar-brand { display:flex; flex-direction:column; align-items:center; margin-bottom:24px; text-align:center; }
+    .sidebar-brand h1 { font-size:1.3rem; font-weight:800; color:var(--soft-white); letter-spacing:1px; }
+    .sidebar-brand p { font-size:0.75rem; color:rgba(255,255,255,0.7); margin-top:4px; }
+    .nav-menu { list-style:none; display:flex; flex-direction:column; gap:4px; flex:1; }
+    .nav-link {
+      display:flex; align-items:center; gap:14px; padding:12px 16px;
+      border-radius:10px; color:rgba(255,255,255,0.75); text-decoration:none;
+      font-weight:500; font-size:0.95rem; transition:all .2s ease;
+    }
+    .nav-link:hover { color:white; }
+    .nav-link.active { background:var(--soft-white); color:var(--navy); font-weight:600; }
+    .nav-link svg { width:20px; height:20px; flex-shrink:0; }
+
+    .loyalty-card {
+      background: rgba(24,49,83,0.5);
+      border:1px solid var(--gold);
+      border-radius:12px; padding:16px; margin:16px 0; text-align:center;
+    }
+    .loyalty-card svg { color:var(--gold); margin-bottom:8px; }
+    .loyalty-card h3 { font-size:0.9rem; color:white; margin-bottom:4px; }
+    .loyalty-card p { font-size:0.75rem; color:rgba(255,255,255,0.7); margin-bottom:12px; }
+    .btn-know-more {
+      background:var(--amber); color:var(--navy); border:none;
+      padding:6px 12px; border-radius:6px; font-size:0.75rem; font-weight:700;
+      cursor:pointer; display:inline-flex; align-items:center; gap:4px;
+    }
+    .btn-logout {
+      display:flex; align-items:center; justify-content:center; gap:8px;
+      width:100%; padding:12px; margin-top:10px;
+      background:transparent; border:1px solid rgba(255,255,255,0.2);
+      color:white; border-radius:10px; cursor:pointer; font-weight:600;
+    }
+    .btn-logout:hover { background:rgba(255,255,255,0.1); }
+
+    /* ---------- MAIN ---------- */
+    .main-content {
+      flex:1;
+      margin-left: calc(var(--sidebar-width) + 32px);
+      padding: 16px 24px 40px 0;
+      display:flex; flex-direction:column;
+    }
+
+    /* ---------- TOPBAR ---------- */
+    .topbar {
+      display:flex; align-items:center; gap:20px; margin-bottom:24px;
+      background:var(--soft-white); padding:12px 24px; border-radius:50px;
+      box-shadow:0 2px 10px rgba(0,0,0,0.02);
+    }
+    .hamburger { display:none; background:transparent; border:none; cursor:pointer; }
+    .search-container { flex:1; display:flex; align-items:center; gap:12px; }
+    .search-container input { width:100%; border:none; outline:none; font-size:0.95rem; background:transparent; }
+    .topbar-right { display:flex; align-items:center; gap:20px; }
+    .icon-btn { background:transparent; border:none; cursor:pointer; position:relative; color:var(--navy); display:grid; place-items:center; }
+    .badge { position:absolute; top:-4px; right:-4px; background:var(--terracotta); color:white; font-size:0.6rem; font-weight:bold; width:16px; height:16px; border-radius:50%; display:grid; place-items:center; }
+    .profile-dropdown { display:flex; align-items:center; gap:10px; cursor:pointer; }
+    .avatar-circle { width:36px; height:36px; border-radius:50%; background:var(--navy); color:white; display:grid; place-items:center; font-weight:bold; font-size:0.9rem; }
+    .profile-name { font-weight:600; font-size:0.9rem; color:var(--navy); }
+
+    /* ---------- PROFILE HEADER ---------- */
+    .profile-hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #24476f 100%);
+      border-radius:20px; padding:32px; color:white;
+      display:flex; align-items:center; gap:24px;
+      margin-bottom:24px; position:relative; overflow:hidden;
+    }
+    .profile-hero::after {
+      content:""; position:absolute; right:-40px; top:-40px;
+      width:200px; height:200px; border-radius:50%;
+      background:rgba(255,255,255,0.05);
+    }
+    .profile-avatar-lg {
+      width:90px; height:90px; border-radius:50%;
+      background:var(--terracotta); color:white;
+      display:grid; place-items:center;
+      font-size:2rem; font-weight:800;
+      flex-shrink:0; border:3px solid rgba(255,255,255,0.2);
+    }
+    .profile-hero-info h1 { font-size:1.6rem; color:white; margin-bottom:4px; }
+    .profile-hero-info p { font-size:0.9rem; color:rgba(255,255,255,0.75); }
+    .profile-badge {
+      display:inline-flex; align-items:center; gap:6px;
+      background:rgba(255,255,255,0.15); color:white;
+      padding:4px 12px; border-radius:999px; font-size:0.75rem;
+      font-weight:600; margin-top:8px;
+    }
+
+    /* ---------- STATS ROW ---------- */
+    .stats-row {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:16px;
+      margin-bottom:24px;
+    }
+    .stat-card {
+      background:var(--soft-white); border-radius:16px; padding:20px;
+      display:flex; align-items:center; gap:14px;
+    }
+    .stat-icon {
+      width:48px; height:48px; border-radius:12px;
+      display:grid; place-items:center; flex-shrink:0;
+    }
+    .stat-icon.gold { background:var(--amber); color:#a87f1c; }
+    .stat-icon.green { background:var(--soft-green); color:#2f7d52; }
+    .stat-icon.red { background:var(--light-red); color:var(--terracotta); }
+    .stat-info h3 { font-size:1.3rem; color:var(--navy); font-weight:800; }
+    .stat-info p { font-size:0.78rem; color:var(--muted); }
+
+    /* ---------- TABS ---------- */
+    .tabs {
+      display:flex; gap:6px; margin-bottom:20px;
+      background:var(--soft-white); padding:6px; border-radius:12px;
+      overflow-x:auto; scrollbar-width:none;
+    }
+    .tabs::-webkit-scrollbar { display:none; }
+    .tab-btn {
+      flex:1; min-width:120px; padding:10px 16px;
+      border:none; background:transparent; border-radius:8px;
+      font-weight:600; font-size:0.88rem; color:var(--muted);
+      cursor:pointer; transition:all .2s; white-space:nowrap;
+    }
+    .tab-btn.active { background:var(--navy); color:white; }
+    .tab-btn:hover:not(.active) { background:var(--cream); color:var(--navy); }
+
+    /* ---------- TAB CONTENT ---------- */
+    .tab-panel { display:none; }
+    .tab-panel.active { display:block; }
+
+    .panel-card {
+      background:var(--soft-white); border-radius:16px;
+      padding:24px; margin-bottom:20px;
+    }
+    .panel-card h2 {
+      font-size:1.1rem; color:var(--navy);
+      margin-bottom:18px; display:flex; align-items:center; gap:8px;
+    }
+
+    /* ---------- FORM ---------- */
+    .form-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+    .form-group { display:flex; flex-direction:column; gap:6px; }
+    .form-group.full { grid-column:1 / -1; }
+    .form-group label { font-size:0.82rem; font-weight:600; color:var(--navy); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding:11px 14px; border:1.5px solid #e0e0e0; border-radius:10px;
+      font-size:0.92rem; font-family:inherit; outline:none;
+      transition:border-color .2s; background:var(--soft-white);
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color:var(--terracotta);
+    }
+    .form-group input:disabled { background:#f0f0f0; color:var(--muted); cursor:not-allowed; }
+
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:11px 24px; border-radius:10px; font-weight:600; font-size:0.9rem;
+      border:none; cursor:pointer; transition:all .2s; font-family:inherit;
+    }
+    .btn-primary { background:var(--navy); color:white; }
+    .btn-primary:hover { background:#12253f; }
+    .btn-accent { background:var(--terracotta); color:white; }
+    .btn-accent:hover { background:#a45032; }
+    .btn-outline { background:transparent; color:var(--navy); border:1.5px solid #d0d0d0; }
+    .btn-outline:hover { border-color:var(--navy); }
+    .btn-danger { background:var(--light-red); color:var(--terracotta); }
+    .btn-danger:hover { background:#f0c9c2; }
+    .btn-sm { padding:7px 14px; font-size:0.82rem; }
+
+    .form-actions { display:flex; gap:12px; margin-top:20px; flex-wrap:wrap; }
+
+    /* ---------- ADDRESSES ---------- */
+    .address-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:16px; }
+    .address-card {
+      border:1.5px solid #e8e8e8; border-radius:14px; padding:18px;
+      position:relative; transition:border-color .2s;
+    }
+    .address-card:hover { border-color:var(--terracotta); }
+    .address-card.default { border-color:var(--terracotta); background:#fffaf7; }
+    .address-tag {
+      display:inline-block; padding:3px 10px; border-radius:999px;
+      font-size:0.7rem; font-weight:700; text-transform:uppercase;
+      background:var(--cream); color:var(--navy); margin-bottom:10px;
+    }
+    .address-card.default .address-tag { background:var(--terracotta); color:white; }
+    .address-card h4 { font-size:0.95rem; color:var(--navy); margin-bottom:6px; }
+    .address-card p { font-size:0.85rem; color:#5a6673; line-height:1.5; }
+    .address-card .addr-phone { font-size:0.82rem; color:var(--muted); margin-top:6px; }
+    .address-actions { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+
+    .add-address-card {
+      border:2px dashed #d0d0d0; border-radius:14px; padding:24px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:8px; cursor:pointer; color:var(--muted); font-weight:600;
+      font-size:0.9rem; min-height:160px; transition:all .2s;
+    }
+    .add-address-card:hover { border-color:var(--terracotta); color:var(--terracotta); }
+
+    /* ---------- KHATA SUMMARY ---------- */
+    .khata-list { display:flex; flex-direction:column; gap:12px; }
+    .khata-item {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 16px; border:1px solid #eee; border-radius:12px; gap:12px;
+    }
+    .khata-item-left { display:flex; align-items:center; gap:12px; }
+    .khata-shop-icon {
+      width:40px; height:40px; border-radius:10px;
+      background:var(--cream); color:var(--navy);
+      display:grid; place-items:center; font-weight:800; font-size:0.85rem;
+    }
+    .khata-item h4 { font-size:0.9rem; color:var(--navy); }
+    .khata-item p { font-size:0.78rem; color:var(--muted); }
+    .khata-amount { font-weight:800; font-size:1rem; }
+    .khata-amount.due { color:var(--terracotta); }
+    .khata-amount.clear { color:#2f7d52; }
+
+    /* ---------- TOGGLE SWITCH ---------- */
+    .setting-row {
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 0; border-bottom:1px solid #f0f0f0; gap:16px;
+    }
+    .setting-row:last-child { border-bottom:none; }
+    .setting-row h4 { font-size:0.92rem; color:var(--navy); margin-bottom:2px; }
+    .setting-row p { font-size:0.8rem; color:var(--muted); }
+    .switch { position:relative; width:46px; height:26px; flex-shrink:0; }
+    .switch input { opacity:0; width:0; height:0; }
+    .slider {
+      position:absolute; inset:0; background:#ccc; border-radius:999px;
+      cursor:pointer; transition:.3s;
+    }
+    .slider::before {
+      content:""; position:absolute; height:20px; width:20px;
+      left:3px; bottom:3px; background:white; border-radius:50%;
+      transition:.3s;
+    }
+    .switch input:checked + .slider { background:var(--terracotta); }
+    .switch input:checked + .slider::before { transform:translateX(20px); }
+
+    /* ---------- MODAL ---------- */
+    .modal-backdrop {
+      position:fixed; inset:0; background:rgba(24,49,83,0.5);
+      z-index:200; display:none; align-items:center; justify-content:center;
+      padding:16px; opacity:0; transition:opacity .2s;
+    }
+    .modal-backdrop.show { display:flex; opacity:1; }
+    .modal {
+      background:var(--soft-white); border-radius:18px; padding:28px;
+      width:100%; max-width:460px; max-height:90vh; overflow-y:auto;
+      transform:translateY(20px); transition:transform .2s;
+    }
+    .modal-backdrop.show .modal { transform:translateY(0); }
+    .modal h2 { font-size:1.2rem; color:var(--navy); margin-bottom:18px; }
+
+    /* ---------- TOAST ---------- */
+    .toast {
+      position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(100px);
+      background:var(--navy); color:white; padding:12px 24px;
+      border-radius:10px; font-weight:600; font-size:0.88rem;
+      z-index:300; opacity:0; transition:all .3s; box-shadow:0 6px 20px rgba(0,0,0,0.2);
+    }
+    .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+    .toast.success { background:#2f7d52; }
+    .toast.error { background:var(--terracotta); }
+
+    /* ---------- BACKDROP ---------- */
+    .backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; display:none; opacity:0; transition:opacity .3s; }
+    .backdrop.show { display:block; opacity:1; }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 900px) {
+      .sidebar { transform:translateX(-110%); }
+      .sidebar.open { transform:translateX(0); }
+      .main-content { margin-left:0; padding:16px; }
+      .hamburger { display:block; }
+      .profile-name, .profile-dropdown svg { display:none; }
+      .profile-hero { flex-direction:column; text-align:center; padding:24px; }
+      .stats-row { grid-template-columns:1fr; }
+      .form-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Mobile Backdrop -->
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B85E3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </div>
+      <h1>KIRANA 2.0</h1>
+      <p>Apna Kirana, Apno Ka Bharosa</p>
+    </div>
+
+    <ul class="nav-menu">
+      <li><a href="dashboard.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Home</a>
+      </li>
+      <li><a href="shops.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
+        Shops</a>
+      </li>
+      <li><a href="categories.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Categories</a>
+      </li>
+      <li><a href="offers.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        Offers</a>
+      </li>
+      <li><a href="my-orders.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        My Orders</a>
+      </li>
+      <li><a href="khata.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg>
+        My Khata</a>
+      </li>
+      <li><a href="reviews.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Reviews</a>
+      </li>
+      <li><a href="support.html" class="nav-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Support</a>
+      </li>
+      <li><a href="profile.html" class="nav-link active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile</a>
+      </li>
+    </ul>
+
+    <div class="loyalty-card">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+      <h3>Earn Loyalty Tokens</h3>
+      <p>Shop more, earn more &amp; unlock Khata access</p>
+      <button class="btn-know-more">Know More →</button>
+    </div>
+
+    <button class="btn-logout" id="logoutBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <button class="hamburger" id="menuBtn">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div class="search-container">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" placeholder="Search for products, shops...">
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" onclick="window.location.href='cart.html'">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="badge" id="cartCount">0</span>
+        </button>
+        <button class="icon-btn">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge" style="background:var(--gold); color:var(--navy);">3</span>
+        </button>
+        <div class="profile-dropdown" onclick="window.location.href='profile.html'">
+          <div class="avatar-circle" id="topbarInitials">AP</div>
+          <span class="profile-name" id="topbarName">Ankit Pal</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- PROFILE HERO -->
+    <section class="profile-hero">
+      <div class="profile-avatar-lg" id="heroInitials">AP</div>
+      <div class="profile-hero-info">
+        <h1 id="heroName">Ankit Pal</h1>
+        <p id="heroEmail">ankit.pal@example.com</p>
+        <span class="profile-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+          Verified Customer
+        </span>
+      </div>
+    </section>
+
+    <!-- STATS ROW -->
+    <section class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon gold">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+        </div>
+        <div class="stat-info">
+          <h3 id="loyaltyTokens">0</h3>
+          <p>Loyalty Tokens</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </div>
+        <div class="stat-info">
+          <h3 id="totalOrders">0</h3>
+          <p>Total Orders</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon red">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg>
+        </div>
+        <div class="stat-info">
+          <h3 id="khataDue">₹0</h3>
+          <p>Khata Due</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="info">Personal Info</button>
+      <button class="tab-btn" data-tab="addresses">Addresses</button>
+      <button class="tab-btn" data-tab="khata">Khata</button>
+      <button class="tab-btn" data-tab="settings">Settings</button>
+    </div>
+
+    <!-- TAB: PERSONAL INFO -->
+    <div class="tab-panel active" id="panel-info">
+      <div class="panel-card">
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Personal Information
+        </h2>
+        <form id="profileForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="fullName">Full Name</label>
+              <input type="text" id="fullName" name="fullName" required>
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone Number</label>
+              <input type="tel" id="phone" name="phone" disabled>
+            </div>
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email">
+            </div>
+            <div class="form-group">
+              <label for="dob">Date of Birth</label>
+              <input type="date" id="dob" name="dob">
+            </div>
+            <div class="form-group full">
+              <label for="bio">About You (optional)</label>
+              <textarea id="bio" name="bio" rows="3" placeholder="Tell us something about yourself..."></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Changes
+            </button>
+            <button type="button" class="btn btn-outline" onclick="loadProfileData()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB: ADDRESSES -->
+    <div class="tab-panel" id="panel-addresses">
+      <div class="panel-card">
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Saved Addresses
+        </h2>
+        <div class="address-grid" id="addressGrid">
+          <!-- Addresses injected by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: KHATA -->
+    <div class="tab-panel" id="panel-khata">
+      <div class="panel-card">
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h8"/><path d="M8 11h8"/></svg>
+          My Khata (Credit Records)
+        </h2>
+        <div class="khata-list" id="khataList">
+          <!-- Khata items injected by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: SETTINGS -->
+    <div class="tab-panel" id="panel-settings">
+      <div class="panel-card">
+        <h2>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Account Settings
+        </h2>
+
+        <div class="setting-row">
+          <div>
+            <h4>Email Notifications</h4>
+            <p>Receive order updates and offers via email</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="emailNotif" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <h4>SMS Alerts</h4>
+            <p>Get SMS notifications for order status</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="smsNotif" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <h4>WhatsApp Updates</h4>
+            <p>Receive order updates on WhatsApp</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="whatsappNotif">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="form-actions" style="margin-top:24px;">
+          <button type="button" class="btn btn-accent" id="changePasswordBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            Change Password
+          </button>
+          <button type="button" class="btn btn-danger" id="deleteAccountBtn">Delete Account</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODAL: ADD/EDIT ADDRESS -->
+  <div class="modal-backdrop" id="addressModal">
+    <div class="modal">
+      <h2 id="addressModalTitle">Add New Address</h2>
+      <form id="addressForm">
+        <input type="hidden" id="addressId">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="addrName">Full Name</label>
+            <input type="text" id="addrName" required>
+          </div>
+          <div class="form-group full">
+            <label for="addrPhone">Phone Number</label>
+            <input type="tel" id="addrPhone" required pattern="[0-9]{10}">
+          </div>
+          <div class="form-group full">
+            <label for="addrLine1">Address Line 1</label>
+            <input type="text" id="addrLine1" required placeholder="House/Flat no, Building">
+          </div>
+          <div class="form-group full">
+            <label for="addrLine2">Address Line 2</label>
+            <input type="text" id="addrLine2" placeholder="Street, Area, Landmark">
+          </div>
+          <div class="form-group">
+            <label for="addrCity">City</label>
+            <input type="text" id="addrCity" required>
+          </div>
+          <div class="form-group">
+            <label for="addrPincode">Pincode</label>
+            <input type="text" id="addrPincode" required pattern="[0-9]{6}">
+          </div>
+          <div class="form-group full">
+            <label for="addrType">Address Type</label>
+            <select id="addrType">
+              <option value="Home">Home</option>
+              <option value="Work">Work</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Address</button>
+          <button type="button" class="btn btn-outline" onclick="closeAddressModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGE PASSWORD -->
+  <div class="modal-backdrop" id="passwordModal">
+    <div class="modal">
+      <h2>Change Password</h2>
+      <form id="passwordForm">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="oldPassword">Current Password</label>
+            <input type="password" id="oldPassword" required>
+          </div>
+          <div class="form-group full">
+            <label for="newPassword">New Password</label>
+            <input type="password" id="newPassword" required minlength="6">
+          </div>
+          <div class="form-group full">
+            <label for="confirmPassword">Confirm New Password</label>
+            <input type="password" id="confirmPassword" required minlength="6">
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Update Password</button>
+          <button type="button" class="btn btn-outline" onclick="closePasswordModal()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ==========================================
+    // KIRANA 2.0 - PROFILE LOGIC
+    // ==========================================
+    "use strict";
+
+    var state = {
+      session: null,
+      user: null,
+      addresses: [],
+      khata: []
+    };
+
+    // ---------- UTILITIES ----------
+    function toast(msg, type) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast show " + (type || "");
+      setTimeout(function () { el.className = "toast " + (type || ""); }, 3000);
+    }
+
+    function initials(name) {
+      if (!name) return "U";
+      var parts = name.trim().split(" ");
+      return parts.length > 1
+        ? (parts[0][0] + parts[1][0]).toUpperCase()
+        : parts[0][0].toUpperCase();
+    }
+
+    // ---------- LOAD USER ----------
+    function loadSession() {
+      try {
+        state.session = JSON.parse(localStorage.getItem("kc_session"));
+      } catch (e) { state.session = null; }
+
+      // Demo fallback: if no session, create a demo customer
+      if (!state.session || state.session.role !== "customer") {
+        var demoUser = {
+          id: "demo_cust_1",
+          name: "Ankit Pal",
+          phone: "9876543210",
+          email: "ankit.pal@example.com",
+          role: "customer",
+          dob: "",
+          bio: "",
+          loyaltyTokens: 450,
+          createdAt: new Date().toISOString()
+        };
+        localStorage.setItem("kc_users", JSON.stringify([demoUser]));
+        localStorage.setItem("kc_session", JSON.stringify({ userId: demoUser.id, role: "customer" }));
+        state.session = { userId: demoUser.id, role: "customer" };
+      }
+
+      var users = [];
+      try { users = JSON.parse(localStorage.getItem("kc_users")) || []; } catch (e) { users = []; }
+      state.user = users.find(function (u) { return u.id === state.session.userId; }) || null;
+
+      if (!state.user) {
+        // last resort
+        state.user = { id: state.session.userId, name: "Customer", phone: "", email: "", loyaltyTokens: 0 };
+      }
+    }
+
+    // ---------- RENDER HEADER ----------
+    function renderHeader() {
+      var u = state.user;
+      var ini = initials(u.name);
+      document.getElementById("heroName").textContent = u.name || "Customer";
+      document.getElementById("heroEmail").textContent = u.email || "No email set";
+      document.getElementById("heroInitials").textContent = ini;
+      document.getElementById("topbarInitials").textContent = ini;
+      document.getElementById("topbarName").textContent = (u.name || "Customer").split(" ")[0];
+    }
+
+    // ---------- CART BADGE ----------
+    function renderCartBadge() {
+      var cart = [];
+      try { cart = JSON.parse(localStorage.getItem("kc_cart")) || []; } catch (e) { cart = []; }
+      var total = cart.reduce(function (s, i) { return s + (i.quantity || 0); }, 0);
+      document.getElementById("cartCount").textContent = total;
+    }
+
+    // ---------- STATS ----------
+    function renderStats() {
+      var orders = [];
+      try { orders = JSON.parse(localStorage.getItem("kc_orders")) || []; } catch (e) { orders = []; }
+      var myOrders = orders.filter(function (o) { return o.customerId === state.user.id; });
+
+      var tokens = Number(state.user.loyaltyTokens || 0);
+      document.getElementById("loyaltyTokens").textContent = tokens;
+      document.getElementById("totalOrders").textContent = myOrders.length;
+
+      var due = 0;
+      try { var k = JSON.parse(localStorage.getItem("kc_khata")) || []; } catch (e) { var k = []; }
+      k.forEach(function (row) {
+        if (row.customerId === state.user.id && Number(row.amount) > 0) {
+          due += Number(row.amount);
+        }
+      });
+      document.getElementById("khataDue").textContent = "₹" + due.toLocaleString("en-IN");
+    }
+
+    // ---------- PROFILE FORM ----------
+    function loadProfileData() {
+      var u = state.user;
+      document.getElementById("fullName").value = u.name || "";
+      document.getElementById("phone").value = u.phone || "";
+      document.getElementById("email").value = u.email || "";
+      document.getElementById("dob").value = u.dob || "";
+      document.getElementById("bio").value = u.bio || "";
+    }
+
+    document.getElementById("profileForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var u = state.user;
+      u.name = document.getElementById("fullName").value.trim();
+      u.email = document.getElementById("email").value.trim();
+      u.dob = document.getElementById("dob").value;
+      u.bio = document.getElementById("bio").value.trim();
+
+      var users = [];
+      try { users = JSON.parse(localStorage.getItem("kc_users")) || []; } catch (err) { users = []; }
+      var idx = users.findIndex(function (x) { return x.id === u.id; });
+      if (idx > -1) users[idx] = u; else users.push(u);
+      localStorage.setItem("kc_users", JSON.stringify(users));
+
+      renderHeader();
+      toast("Profile updated successfully", "success");
+    });
+
+    // ---------- ADDRESSES ----------
+    function loadAddresses() {
+      try {
+        state.addresses = JSON.parse(localStorage.getItem("kc_addresses_" + state.user.id)) || [];
+      } catch (e) { state.addresses = []; }
+
+      // Seed demo data if empty
+      if (state.addresses.length === 0) {
+        state.addresses = [
+          {
+            id: "addr_1",
+            name: state.user.name,
+            phone: state.user.phone || "9876543210",
+            line1: "Flat 302, Shanti Apartments",
+            line2: "MG Road, Near City Mall",
+            city: "Mumbai",
+            pincode: "400001",
+            type: "Home",
+            isDefault: true
+          },
+          {
+            id: "addr_2",
+            name: state.user.name,
+            phone: state.user.phone || "9876543210",
+            line1: "Office: 4th Floor, Tech Park",
+            line2: "Andheri East",
+            city: "Mumbai",
+            pincode: "400069",
+            type: "Work",
+            isDefault: false
+          }
+        ];
+        saveAddresses();
+      }
+      renderAddresses();
+    }
+
+    function saveAddresses() {
+      localStorage.setItem("kc_addresses_" + state.user.id, JSON.stringify(state.addresses));
+    }
+
+    function renderAddresses() {
+      var grid = document.getElementById("addressGrid");
+      var html = "";
+
+      state.addresses.forEach(function (a) {
+        html += '<div class="address-card ' + (a.isDefault ? "default" : "") + '">';
+        html += '<span class="address-tag">' + (a.isDefault ? "Default · " : "") + a.type + '</span>';
+        html += '<h4>' + a.name + '</h4>';
+        html += '<p>' + a.line1 + (a.line2 ? ', ' + a.line2 : "") + '<br>' + a.city + ' - ' + a.pincode + '</p>';
+        html += '<p class="addr-phone">📞 ' + a.phone + '</p>';
+        html += '<div class="address-actions">';
+        if (!a.isDefault) {
+          html += '<button class="btn btn-outline btn-sm" onclick="setDefaultAddress(\'' + a.id + '\')">Set Default</button>';
+        }
+        html += '<button class="btn btn-outline btn-sm" onclick="editAddress(\'' + a.id + '\')">Edit</button>';
+        html += '<button class="btn btn-danger btn-sm" onclick="deleteAddress(\'' + a.id + '\')">Delete</button>';
+        html += '</div></div>';
+      });
+
+      html += '<div class="add-address-card" onclick="openAddressModal()">' +
+              '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>' +
+              '<span>Add New Address</span></div>';
+
+      grid.innerHTML = html;
+    }
+
+    function openAddressModal(id) {
+      document.getElementById("addressModalTitle").textContent = id ? "Edit Address" : "Add New Address";
+      document.getElementById("addressId").value = id || "";
+      var a = id ? state.addresses.find(function (x) { return x.id === id; }) : null;
+      document.getElementById("addrName").value = a ? a.name : (state.user.name || "");
+      document.getElementById("addrPhone").value = a ? a.phone : (state.user.phone || "");
+      document.getElementById("addrLine1").value = a ? a.line1 : "";
+      document.getElementById("addrLine2").value = a ? a.line2 : "";
+      document.getElementById("addrCity").value = a ? a.city : "";
+      document.getElementById("addrPincode").value = a ? a.pincode : "";
+      document.getElementById("addrType").value = a ? a.type : "Home";
+
+      var modal = document.getElementById("addressModal");
+      modal.classList.add("show");
+    }
+
+    function closeAddressModal() {
+      document.getElementById("addressModal").classList.remove("show");
+    }
+
+    function editAddress(id) { openAddressModal(id); }
+
+    function deleteAddress(id) {
+      if (!confirm("Delete this address?")) return;
+      state.addresses = state.addresses.filter(function (a) { return a.id !== id; });
+      // ensure at least one default
+      if (state.addresses.length > 0 && !state.addresses.some(function (a) { return a.isDefault; })) {
+        state.addresses[0].isDefault = true;
+      }
+      saveAddresses();
+      renderAddresses();
+      toast("Address deleted", "success");
+    }
+
+    function setDefaultAddress(id) {
+      state.addresses.forEach(function (a) { a.isDefault = (a.id === id); });
+      saveAddresses();
+      renderAddresses();
+      toast("Default address updated", "success");
+    }
+
+    document.getElementById("addressForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var id = document.getElementById("addressId").value;
+      var data = {
+        id: id || ("addr_" + Date.now()),
+        name: document.getElementById("addrName").value.trim(),
+        phone: document.getElementById("addrPhone").value.trim(),
+        line1: document.getElementById("addrLine1").value.trim(),
+        line2: document.getElementById("addrLine2").value.trim(),
+        city: document.getElementById("addrCity").value.trim(),
+        pincode: document.getElementById("addrPincode").value.trim(),
+        type: document.getElementById("addrType").value
+      };
+
+      if (id) {
+        var idx = state.addresses.findIndex(function (a) { return a.id === id; });
+        if (idx > -1) {
+          data.isDefault = state.addresses[idx].isDefault;
+          state.addresses[idx] = data;
+        }
+      } else {
+        if (state.addresses.length === 0) data.isDefault = true;
+        state.addresses.push(data);
+      }
+
+      saveAddresses();
+      renderAddresses();
+      closeAddressModal();
+      toast(id ? "Address updated" : "Address added", "success");
+    });
+
+    // close modal on backdrop click
+    document.getElementById("addressModal").addEventListener("click", function (e) {
+      if (e.target === this) closeAddressModal();
+    });
+
+    // ---------- KHATA ----------
+    function loadKhata() {
+      var all = [];
+      try { all = JSON.parse(localStorage.getItem("kc_khata")) || []; } catch (e) { all = []; }
+      state.khata = all.filter(function (k) { return k.customerId === state.user.id; });
+
+      // Demo seed if empty
+      if (state.khata.length === 0) {
+        state.khata = [
+          { customerId: state.user.id, shopId: "shop_1", shopName: "Sharma Kirana Store", amount: 0, lastUpdated: new Date().toISOString() },
+          { customerId: state.user.id, shopId: "shop_2", shopName: "Gupta General Store", amount: 340, lastUpdated: new Date().toISOString() }
+        ];
+        // persist to global kc_khata
+        all = all.concat(state.khata);
+        localStorage.setItem("kc_khata", JSON.stringify(all));
+      }
+      renderKhata();
+    }
+
+    function renderKhata() {
+      var list = document.getElementById("khataList");
+      if (state.khata.length === 0) {
+        list.innerHTML = '<p style="color:var(--muted); text-align:center; padding:20px;">No khata records yet.</p>';
+        return;
+      }
+      var html = "";
+      state.khata.forEach(function (k) {
+        var due = Number(k.amount) > 0;
+        html += '<div class="khata-item">';
+        html += '<div class="khata-item-left">';
+        html += '<div class="khata-shop-icon">' + (k.shopName || "SK").substring(0, 2).toUpperCase() + '</div>';
+        html += '<div><h4>' + (k.shopName || "Shop") + '</h4>';
+        html += '<p>' + (due ? "Pending since last purchase" : "All clear") + '</p></div></div>';
+        html += '<div class="khata-amount ' + (due ? "due" : "clear") + '">' + (due ? "₹" + Number(k.amount).toLocaleString("en-IN") : "Cleared") + '</div>';
+        html += '</div>';
+      });
+      list.innerHTML = html;
+    }
+
+    // ---------- PASSWORD MODAL ----------
+    document.getElementById("changePasswordBtn").addEventListener("click", function () {
+      document.getElementById("passwordForm").reset();
+      document.getElementById("passwordModal").classList.add("show");
+    });
+
+    function closePasswordModal() {
+      document.getElementById("passwordModal").classList.remove("show");
+    }
+
+    document.getElementById("passwordModal").addEventListener("click", function (e) {
+      if (e.target === this) closePasswordModal();
+    });
+
+    document.getElementById("passwordForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var np = document.getElementById("newPassword").value;
+      var cp = document.getElementById("confirmPassword").value;
+      if (np !== cp) {
+        toast("Passwords do not match", "error");
+        return;
+      }
+      // Demo: just show success. Real app would hash + verify old password.
+      closePasswordModal();
+      toast("Password updated (demo)", "success");
+    });
+
+    // ---------- SETTINGS ----------
+    var settingsKey = "kc_settings_" + (state.session ? state.session.userId : "demo");
+    function loadSettings() {
+      var s = {};
+      try { s = JSON.parse(localStorage.getItem(settingsKey)) || {}; } catch (e) { s = {}; }
+      document.getElementById("emailNotif").checked = s.emailNotif !== false;
+      document.getElementById("smsNotif").checked = s.smsNotif !== false;
+      document.getElementById("whatsappNotif").checked = !!s.whatsappNotif;
+    }
+    function saveSettings() {
+      localStorage.setItem(settingsKey, JSON.stringify({
+        emailNotif: document.getElementById("emailNotif").checked,
+        smsNotif: document.getElementById("smsNotif").checked,
+        whatsappNotif: document.getElementById("whatsappNotif").checked
+      }));
+    }
+    ["emailNotif", "smsNotif", "whatsappNotif"].forEach(function (id) {
+      document.getElementById(id).addEventListener("change", function () {
+        saveSettings();
+        toast("Settings saved", "success");
+      });
+    });
+
+    // ---------- DELETE ACCOUNT ----------
+    document.getElementById("deleteAccountBtn").addEventListener("click", function () {
+      if (!confirm("Are you sure? This will remove your profile and session. This cannot be undone.")) return;
+      var users = [];
+      try { users = JSON.parse(localStorage.getItem("kc_users")) || []; } catch (e) { users = []; }
+      users = users.filter(function (u) { return u.id !== state.user.id; });
+      localStorage.setItem("kc_users", JSON.stringify(users));
+      localStorage.removeItem("kc_session");
+      localStorage.removeItem("kc_addresses_" + state.user.id);
+      toast("Account deleted. Redirecting...", "success");
+      setTimeout(function () { window.location.href = "../../auth/login.html"; }, 1200);
+    });
+
+    // ---------- TABS ----------
+    document.querySelectorAll(".tab-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+        document.querySelectorAll(".tab-panel").forEach(function (p) { p.classList.remove("active"); });
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // ---------- LOGOUT ----------
+    document.getElementById("logoutBtn").addEventListener("click", function () {
+      if (!confirm("Logout from Kirana 2.0?")) return;
+      localStorage.removeItem("kc_session");
+      window.location.href = "../../auth/login.html";
+    });
+
+    // ---------- MOBILE MENU ----------
+    var sidebar = document.getElementById("sidebar");
+    var backdrop = document.getElementById("backdrop");
+    var menuBtn = document.getElementById("menuBtn");
+    function toggleMenu() {
+      sidebar.classList.toggle("open");
+      backdrop.classList.toggle("show");
+    }
+    menuBtn.addEventListener("click", toggleMenu);
+    backdrop.addEventListener("click", toggleMenu);
+
+    // ---------- INIT ----------
+    document.addEventListener("DOMContentLoaded", function () {
+      loadSession();
+      renderHeader();
+      renderCartBadge();
+      renderStats();
+      loadProfileData();
+      loadAddresses();
+      loadKhata();
+      loadSettings();
+    });
+  </script>
+</body>
+</html>

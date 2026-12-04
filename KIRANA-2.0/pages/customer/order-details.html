@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Details - Kirana 2.0</title>
+  
+  <style>
+    /* ============================================================
+       KIRANA 2.0 - ORDER DETAILS & INVOICE
+       ============================================================ */
+    :root {
+      --navy: #183153;
+      --cream: #F5EFE3;
+      --soft-white: #FFFEFA;
+      --terracotta: #B85E3C;
+      --charcoal: #252525;
+      --muted: #777777;
+      --line: #e0e0e0;
+      --soft-green: #DDF1E3;
+      --amber: #FFF0C2;
+      --light-blue: #E0E7FF;
+      --light-red: #F8DEDA;
+      --sidebar-width: 260px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--cream);
+      color: var(--charcoal);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ----- SIDEBAR ----- */
+    .sidebar {
+      width: var(--sidebar-width);
+      background-color: var(--navy);
+      color: var(--soft-white);
+      position: fixed;
+      top: 16px; left: 16px; bottom: 16px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+    .sidebar-brand { display: flex; flex-direction: column; align-items: center; margin-bottom: 24px; text-align: center; color: var(--soft-white); text-decoration: none; }
+    .sidebar-brand svg { color: var(--terracotta); margin-bottom: 8px; }
+    .sidebar-brand h1 { font-size: 1.3rem; font-weight: 800; letter-spacing: 1px; }
+    .sidebar-brand p { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 4px; }
+
+    .nav-menu { list-style: none; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-link { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 10px; color: rgba(255,255,255,0.75); text-decoration: none; font-weight: 500; font-size: 0.95rem; transition: all 0.2s ease; }
+    .nav-link:hover { color: white; }
+    .nav-link.active { background-color: var(--soft-white); color: var(--navy); font-weight: 600; }
+    .nav-link svg { width: 20px; height: 20px; flex-shrink: 0; }
+
+    .btn-logout { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 12px; margin-top: 10px; background: transparent; border: 1px solid rgba(255,255,255,0.2); color: white; border-radius: 10px; cursor: pointer; font-weight: 600; }
+    .btn-logout:hover { background: rgba(255,255,255,0.1); }
+
+    /* ----- MAIN CONTENT ----- */
+    .main-content { flex: 1; margin-left: calc(var(--sidebar-width) + 32px); padding: 16px 24px 40px 0; display: flex; flex-direction: column; }
+    
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; background: var(--soft-white); padding: 12px 24px; border-radius: 50px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+    .hamburger { display: none; background: transparent; border: none; cursor: pointer; }
+    .page-title h2 { font-size: 1.2rem; color: var(--navy); }
+    .topbar-right { display: flex; align-items: center; gap: 20px; }
+    .avatar-circle { width: 36px; height: 36px; border-radius: 50%; background: var(--navy); color: white; display: grid; place-items: center; font-weight: bold; font-size: 0.9rem; }
+
+    /* ----- LAYOUT ----- */
+    .details-layout { display: grid; grid-template-columns: 1fr 340px; gap: 24px; align-items: start; }
+    @media (max-width: 900px) { .details-layout { grid-template-columns: 1fr; } }
+
+    /* ----- INVOICE / MAIN CARD ----- */
+    .invoice-card { background: var(--soft-white); border-radius: 16px; padding: 32px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+    
+    .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px dashed var(--line); padding-bottom: 20px; margin-bottom: 24px; }
+    .invoice-header h2 { font-size: 1.4rem; color: var(--navy); }
+    .invoice-header p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+    
+    .status-badge {
+      padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .status-pending { background: var(--amber); color: #92400E; }
+    .status-processing { background: var(--light-blue); color: #3730A3; }
+    .status-completed { background: var(--soft-green); color: #166534; }
+    .status-cancelled { background: var(--light-red); color: #b91c1c; }
+
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+    @media (max-width: 500px) { .info-grid { grid-template-columns: 1fr; } }
+    
+    .info-block h4 { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+    .info-block p { font-size: 0.95rem; font-weight: 600; color: var(--charcoal); line-height: 1.5; }
+
+    /* Items Table */
+    .items-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+    .items-table th { text-align: left; padding: 12px; background: var(--cream); color: var(--navy); font-size: 0.8rem; text-transform: uppercase; }
+    .items-table th:first-child { border-radius: 8px 0 0 8px; }
+    .items-table th:last-child { border-radius: 0 8px 8px 0; text-align: right; }
+    .items-table td { padding: 16px 12px; border-bottom: 1px solid var(--line); font-size: 0.95rem; }
+    .items-table td:last-child { text-align: right; font-weight: 700; }
+    
+    .item-info { display: flex; align-items: center; gap: 12px; }
+    .item-img { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; background: var(--cream); }
+    .item-name { font-weight: 600; color: var(--navy); }
+    .item-unit { font-size: 0.75rem; color: var(--muted); }
+
+    /* ----- SUMMARY PANEL ----- */
+    .summary-card { background: var(--soft-white); border-radius: 16px; padding: 24px; box-shadow: 0 2px 10px rgba(0,0,0,0.02); position: sticky; top: 24px; }
+    .summary-card h3 { font-size: 1.1rem; color: var(--navy); margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+    
+    .summary-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.9rem; color: var(--muted); }
+    .summary-row.total { font-size: 1.25rem; font-weight: 800; color: var(--navy); margin-top: 16px; padding-top: 16px; border-top: 2px dashed var(--line); }
+
+    /* Actions */
+    .action-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+    .btn { width: 100%; padding: 12px; border-radius: 10px; font-size: 0.95rem; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; text-align: center; text-decoration: none; display: inline-flex; justify-content: center; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--navy); color: white; }
+    .btn-primary:hover { background: #12253f; }
+    .btn-outline { background: transparent; color: var(--navy); border: 1.5px solid var(--line); }
+    .btn-outline:hover { background: var(--cream); }
+    .btn-danger { background: var(--light-red); color: #b91c1c; }
+    .btn-danger:hover { background: #fca5a5; }
+
+    /* Print Specific */
+    @media print {
+      body { background: white; }
+      .sidebar, .topbar, .action-btns, .btn { display: none !important; }
+      .main-content { margin-left: 0; padding: 0; }
+      .details-layout { grid-template-columns: 1fr; }
+      .invoice-card, .summary-card { box-shadow: none; border: 1px solid #ccc; }
+      .summary-card { position: static; margin-top: 20px; }
+    }
+
+    /* Backdrop */
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; display: none; opacity: 0; transition: opacity 0.3s; }
+    .backdrop.show { display: block; opacity: 1; }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-110%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 16px; }
+      .hamburger { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <a href="dashboard.html" class="sidebar-brand">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <h1>KIRANA 2.0</h1>
+      <p>Apna Kirana, Apno Ka Bharosa</p>
+    </a>
+    <ul class="nav-menu">
+      <li><a href="dashboard.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Home</a></li>
+      <li><a href="products.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Products</a></li>
+      <li><a href="my-orders.html" class="nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>My Orders</a></li>
+    </ul>
+    <button class="btn-logout" onclick="logout()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout</button>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <header class="topbar">
+      <div style="display:flex; align-items:center; gap:16px;">
+        <button class="hamburger" id="menuBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+        <div class="page-title"><h2>Order Details</h2></div>
+      </div>
+      <div class="topbar-right"><div class="avatar-circle">C</div></div>
+    </header>
+
+    <div class="details-layout" id="detailsContainer">
+      <!-- JS will inject content here -->
+    </div>
+  </main>
+
+  <script>
+    let currentSession = null;
+    let currentOrder = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      currentSession = JSON.parse(localStorage.getItem('kc_session'));
+      if (!currentSession || currentSession.role !== 'customer') {
+        window.location.href = '../auth/login.html';
+        return;
+      }
+
+      // Mobile Menu
+      const menuBtn = document.getElementById('menuBtn');
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('backdrop');
+      menuBtn.addEventListener('click', () => { sidebar.classList.toggle('open'); backdrop.classList.toggle('show'); });
+      backdrop.addEventListener('click', () => { sidebar.classList.remove('open'); backdrop.classList.remove('show'); });
+
+      // Load Order
+      const urlParams = new URLSearchParams(window.location.search);
+      const orderId = urlParams.get('id');
+
+      if (orderId) {
+        loadOrderDetails(orderId);
+      } else {
+        alert('Order ID missing!');
+        window.location.href = 'my-orders.html';
+      }
+    });
+
+    function loadOrderDetails(id) {
+      const allOrders = JSON.parse(localStorage.getItem('kc_orders')) || [];
+      currentOrder = allOrders.find(o => o.id === id);
+
+      // Security Check: Ensure customer owns this order
+      if (!currentOrder || currentOrder.customerId !== currentSession.userId) {
+        alert('Order not found or unauthorized access.');
+        window.location.href = 'my-orders.html';
+        return;
+      }
+
+      renderUI();
+    }
+
+    function renderUI() {
+      const container = document.getElementById('detailsContainer');
+      const shops = JSON.parse(localStorage.getItem('kc_shops')) || [];
+      const shop = shops.find(s => s.id === currentOrder.shopId);
+      const shopName = shop ? shop.name : 'Local Kirana Store';
+      const shopAddress = shop ? shop.address : 'Shop Address';
+
+      const orderDate = new Date(currentOrder.date).toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+
+      // Status Styling
+      let statusClass = 'status-pending';
+      if (currentOrder.status === 'processing') statusClass = 'status-processing';
+      if (currentOrder.status === 'completed') statusClass = 'status-completed';
+      if (currentOrder.status === 'cancelled') statusClass = 'status-cancelled';
+
+      // Build Items
+      let itemsHtml = '';
+      currentOrder.items.forEach(item => {
+        itemsHtml += `
+          <tr>
+            <td>
+              <div class="item-info">
+                <img src="${item.image || 'https://via.placeholder.com/50?text=Img'}" alt="${item.name}" class="item-img">
+                <div>
+                  <div class="item-name">${item.name}</div>
+                  <div class="item-unit">${item.unit || '1 pc'}</div>
+                </div>
+              </div>
+            </td>
+            <td>₹${item.price}</td>
+            <td>${item.quantity}</td>
+            <td>₹${item.price * item.quantity}</td>
+          </tr>
+        `;
+      });
+
+      // Cancel Button (Only if pending)
+      let cancelBtnHtml = '';
+      if (currentOrder.status === 'pending') {
+        cancelBtnHtml = `<button class="btn btn-danger" onclick="cancelOrder()">Cancel Order</button>`;
+      }
+
+      let html = `
+        <!-- Left: Invoice -->
+        <div class="invoice-card">
+          <div class="invoice-header">
+            <div>
+              <h2>Invoice</h2>
+              <p>Order ID: <b>${currentOrder.id}</b></p>
+              <p>Date: ${orderDate}</p>
+            </div>
+            <div>
+              <span class="status-badge ${statusClass}">${currentOrder.status}</span>
+            </div>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-block">
+              <h4>Shop Details</h4>
+              <p>${shopName}</p>
+              <p style="font-size:0.85rem; font-weight:normal; color:var(--muted);">${shopAddress}</p>
+            </div>
+            <div class="info-block">
+              <h4>Delivery Details</h4>
+              <p>${currentOrder.customerName}</p>
+              <p style="font-size:0.85rem; font-weight:normal; color:var(--muted);">${currentOrder.address}</p>
+            </div>
+            <div class="info-block">
+              <h4>Payment Method</h4>
+              <p>${currentOrder.paymentMethod}</p>
+            </div>
+            <div class="info-block">
+              <h4>Distance (Demo)</h4>
+              <p>${currentOrder.distance || 0} km</p>
+            </div>
+          </div>
+
+          <table class="items-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itemsHtml}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Right: Summary -->
+        <div class="summary-card">
+          <h3>Bill Summary</h3>
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span>₹${currentOrder.subtotal}</span>
+          </div>
+          <div class="summary-row">
+            <span>Delivery Fee</span>
+            <span>₹${currentOrder.deliveryFee || 0}</span>
+          </div>
+          <div class="summary-row">
+            <span>Optional Contribution</span>
+            <span>₹${currentOrder.contribution || 0}</span>
+          </div>
+          <div class="summary-row total">
+            <span>Total Paid</span>
+            <span>₹${currentOrder.total}</span>
+          </div>
+
+          <div class="action-btns">
+            <button class="btn btn-primary" onclick="window.print()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Print Invoice
+            </button>
+            <a href="my-orders.html" class="btn btn-outline">Back to Orders</a>
+            ${cancelBtnHtml}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function cancelOrder() {
+      if (!confirm('Are you sure you want to cancel this order? This action cannot be undone.')) return;
+
+      let allOrders = JSON.parse(localStorage.getItem('kc_orders')) || [];
+      const index = allOrders.findIndex(o => o.id === currentOrder.id);
+
+      if (index > -1) {
+        allOrders[index].status = 'cancelled';
+        localStorage.setItem('kc_orders', JSON.stringify(allOrders));
+        
+        // Note: In a real app, we would also refund the stock back to kc_products here.
+        
+        alert('Order cancelled successfully.');
+        window.location.reload();
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('kc_session');
+      window.location.href = '../auth/login.html';
+    }
+  </script>
+</body>
+</html>

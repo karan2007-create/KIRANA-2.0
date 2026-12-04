@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports &amp; Analytics - Kirana 2.0 Admin</title>
+  <link rel="stylesheet" href="../../global/global.css">
+  <style>
+    :root {
+      --navy: #183153; --cream: #F5EFE3; --soft-white: #FFFEFA;
+      --terracotta: #B85E3C; --charcoal: #252525; --muted: #777777;
+      --soft-green: #DDF1E3; --amber: #FFF0C2; --gold: #EAB308; --light-red: #F8DEDA;
+      --sidebar-width: 280px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--cream); color: var(--charcoal); display: flex; min-height: 100vh; overflow-x: hidden; }
+
+    /* Sidebar */
+    .sidebar { width: var(--sidebar-width); background: #0f223a; color: var(--soft-white); position: fixed; top: 16px; left: 16px; bottom: 16px; border-radius: 20px; display: flex; flex-direction: column; padding: 24px 16px; z-index: 100; transition: transform 0.3s ease; }
+    .sidebar-brand { display:flex; flex-direction:column; align-items:center; margin-bottom:24px; text-align:center; }
+    .sidebar-brand h1 { font-size:1.3rem; font-weight:800; letter-spacing:1px; }
+    .sidebar-brand p { font-size:0.75rem; color:rgba(255,255,255,0.7); margin-top:4px; }
+    .nav-menu { list-style:none; display:flex; flex-direction:column; gap:4px; flex:1; }
+    .nav-link { display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:10px; color:rgba(255,255,255,0.75); text-decoration:none; font-weight:500; font-size:0.95rem; transition:all .2s ease; }
+    .nav-link:hover { color:white; }
+    .nav-link.active { background:var(--soft-white); color:var(--navy); font-weight:600; }
+    .nav-link svg { width:20px; height:20px; flex-shrink:0; }
+    .btn-logout { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:12px; margin-top:10px; background:transparent; border:1px solid rgba(255,255,255,0.2); color:white; border-radius:10px; cursor:pointer; font-weight:600; }
+
+    .main-content { flex:1; margin-left: calc(var(--sidebar-width) + 32px); padding: 16px 24px 40px 0; display:flex; flex-direction:column; }
+    .topbar { display:flex; align-items:center; gap:20px; margin-bottom:24px; background:var(--soft-white); padding:12px 24px; border-radius:50px; box-shadow:0 2px 10px rgba(0,0,0,0.02); }
+    .hamburger { display:none; background:transparent; border:none; cursor:pointer; }
+    .search-container { flex:1; display:flex; align-items:center; gap:12px; }
+    .search-container input { width:100%; border:none; outline:none; font-size:0.95rem; background:transparent; }
+    .topbar-right { display:flex; align-items:center; gap:20px; }
+    .icon-btn { background:transparent; border:none; cursor:pointer; position:relative; color:var(--navy); display:grid; place-items:center; }
+    .badge { position:absolute; top:-4px; right:-4px; background:var(--terracotta); color:white; font-size:0.6rem; font-weight:bold; width:16px; height:16px; border-radius:50%; display:grid; place-items:center; }
+    .profile-dropdown { display:flex; align-items:center; gap:10px; cursor:pointer; }
+    .avatar-circle { width:36px; height:36px; border-radius:50%; background:var(--navy); color:white; display:grid; place-items:center; font-weight:bold; font-size:0.9rem; }
+    .profile-name { font-weight:600; font-size:0.9rem; color:var(--navy); }
+
+    /* Page Specific */
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+    .page-header h1 { font-size: 1.6rem; color: var(--navy); }
+    .page-header p { font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+
+    .header-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .range-select { padding: 9px 14px; border-radius: 10px; border: 1.5px solid #e0e0e0; background: var(--soft-white); font-family: inherit; font-size: 0.88rem; font-weight: 600; color: var(--navy); cursor: pointer; outline: none; }
+    .range-select:focus { border-color: var(--terracotta); }
+    .btn-export { display:inline-flex; align-items:center; gap:8px; padding: 9px 16px; border-radius: 10px; border:none; background: var(--terracotta); color:white; font-weight:700; font-size:0.88rem; cursor:pointer; transition:0.2s; }
+    .btn-export:hover { background:#a45032; }
+
+    .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: var(--soft-white); border-radius: 16px; padding: 20px; border: 1px solid #eee; display: flex; align-items: center; gap: 16px; }
+    .stat-icon { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+    .stat-icon.navy { background: #e0e7ff; color: var(--navy); }
+    .stat-icon.green { background: var(--soft-green); color: #2f7d52; }
+    .stat-icon.amber { background: var(--amber); color: #856404; }
+    .stat-icon.terracotta { background: var(--light-red); color: var(--terracotta); }
+    .stat-info h3 { font-size: 1.4rem; color: var(--navy); font-weight: 800; line-height: 1.2; }
+    .stat-info p { font-size: 0.8rem; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .panel-card { background: var(--soft-white); border-radius: 16px; padding: 24px; border: 1px solid #eee; }
+    .panel-card h3 { font-size: 1.05rem; color: var(--navy); margin-bottom: 4px; display:flex; align-items:center; gap:8px; }
+    .panel-card .sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 20px; }
+
+    /* Bar chart */
+    .bar-chart { display: flex; align-items: flex-end; gap: 14px; height: 220px; padding: 10px 0 0; border-bottom: 1px solid #eee; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; height: 100%; }
+    .bar { width: 100%; max-width: 46px; background: var(--navy); border-radius: 6px 6px 0 0; transition: height 0.6s ease, background 0.2s; position: relative; }
+    .bar:hover { background: var(--terracotta); }
+    .bar-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .bar-value { font-size: 0.7rem; color: var(--navy); font-weight: 700; }
+
+    /* Top shops list */
+    .top-list { display: flex; flex-direction: column; gap: 14px; }
+    .top-row { display: flex; flex-direction: column; gap: 6px; }
+    .top-row-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
+    .top-row-head strong { color: var(--navy); font-weight: 700; }
+    .top-row-head span { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+    .top-track { height: 8px; background: #f0f0f0; border-radius: 999px; overflow: hidden; }
+    .top-fill { height: 100%; background: linear-gradient(90deg, var(--terracotta), #d97a5a); border-radius: 999px; transition: width 0.6s ease; }
+
+    /* Donut */
+    .donut-wrap { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+    .donut-svg { flex-shrink: 0; }
+    .legend { display: flex; flex-direction: column; gap: 10px; flex: 1; min-width: 140px; }
+    .legend-row { display: flex; align-items: center; gap: 10px; font-size: 0.85rem; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+    .legend-row .lbl { color: var(--charcoal); font-weight: 500; flex: 1; }
+    .legend-row .val { color: var(--muted); font-weight: 700; font-size: 0.8rem; }
+
+    /* Table */
+    .table-container { background: var(--soft-white); border-radius: 16px; overflow: hidden; border: 1px solid #eee; }
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th { text-align: left; padding: 14px 16px; background: #fafafa; border-bottom: 1px solid #eee; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .data-table td { padding: 14px 16px; border-bottom: 1px solid #f5f5f5; font-size: 0.9rem; vertical-align: middle; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table td.mono { font-family: ui-monospace, monospace; font-size: 0.82rem; color: var(--muted); }
+    .data-table td.bold { font-weight: 700; color: var(--navy); }
+    .data-table td.green { color: #2f7d52; font-weight: 700; }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 0.9rem; }
+
+    /* Toast */
+    .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(100px); background:var(--navy); color:white; padding:12px 24px; border-radius:10px; font-weight:600; font-size:0.88rem; z-index:300; opacity:0; transition:all .3s; box-shadow:0 6px 20px rgba(0,0,0,0.2); }
+    .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+    .toast.success { background:#2f7d52; }
+    .toast.error { background:var(--terracotta); }
+
+    .backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:99; display:none; opacity:0; transition:opacity .3s; }
+    .backdrop.show { display:block; opacity:1; }
+
+    @media (max-width: 1100px) { .stats-row { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-110%); } .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; padding: 16px; } .hamburger { display: block; }
+      .profile-name, .profile-dropdown svg { display: none; }
+      .data-table th:nth-child(2), .data-table td:nth-child(2),
+      .data-table th:nth-child(3), .data-table td:nth-child(3) { display: none; }
+    }
+    @media (max-width: 600px) { .stats-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-icon"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#B85E3C" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+      <h1>KIRANA 2.0</h1><p>Admin Panel</p>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="dashboard.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Dashboard</a></li>
+      <li><a href="shopkeeper-applications.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Applications</a></li>
+      <li><a href="shopkeepers.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg> Shopkeepers</a></li>
+      <li><a href="customers.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Customers</a></li>
+      <li><a href="reports.html" class="nav-link active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg> Reports</a></li>
+      <li><a href="support.html" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Support</a></li>
+    </ul>
+    <button class="btn-logout" id="logoutBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Logout</button>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <button class="hamburger" id="menuBtn"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      <div class="search-container">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="globalSearch" placeholder="Search reports...">
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" title="Notifications">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="badge">3</span>
+        </button>
+        <div class="profile-dropdown">
+          <div class="avatar-circle">AD</div>
+          <span class="profile-name">Super Admin</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="page-header">
+      <div>
+        <h1>Reports &amp; Analytics</h1>
+        <p>Platform-wide performance overview</p>
+      </div>
+      <div class="header-actions">
+        <select class="range-select" id="rangeSelect">
+          <option value="7">Last 7 Days</option>
+          <option value="30" selected>Last 30 Days</option>
+          <option value="90">Last 90 Days</option>
+          <option value="all">All Time</option>
+        </select>
+        <button class="btn-export" id="exportBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon navy">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="stat-info">
+          <h3 id="statRevenue">₹0</h3>
+          <p>Total Revenue</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </div>
+        <div class="stat-info">
+          <h3 id="statOrders">0</h3>
+          <p>Total Orders</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
+        </div>
+        <div class="stat-info">
+          <h3 id="statShops">0</h3>
+          <p>Active Shops</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon terracotta">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div class="stat-info">
+          <h3 id="statAOV">₹0</h3>
+          <p>Avg Order Value</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHART + TOP SHOPS -->
+    <div class="grid-2">
+      <div class="panel-card">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Revenue Trend
+        </h3>
+        <p class="sub" id="trendSub">Last 30 days performance</p>
+        <div class="bar-chart" id="revenueChart"></div>
+      </div>
+
+      <div class="panel-card">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+          Top 5 Shops
+        </h3>
+        <p class="sub">By total sales in selected period</p>
+        <div class="top-list" id="topShopsList"></div>
+      </div>
+    </div>
+
+    <!-- CATEGORY DONUT + RECENT ORDERS -->
+    <div class="grid-2">
+      <div class="panel-card">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 10 10h-10z"/></svg>
+          Category-wise Revenue
+        </h3>
+        <p class="sub">Distribution across product categories</p>
+        <div class="donut-wrap">
+          <svg class="donut-svg" width="160" height="160" viewBox="0 0 42 42" id="donutChart"></svg>
+          <div class="legend" id="donutLegend"></div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          Recent Orders
+        </h3>
+        <p class="sub">Latest transactions platform-wide</p>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Order</th><th>Shop</th><th>Amount</th><th>Date</th></tr>
+            </thead>
+            <tbody id="recentOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FULL SHOP TABLE -->
+    <div class="panel-card" style="padding:0; overflow:hidden;">
+      <div style="padding:24px 24px 0;">
+        <h3>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/></svg>
+          Shop-wise Performance
+        </h3>
+        <p class="sub">All shops with sales, orders &amp; status</p>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr><th>Shop</th><th>Owner</th><th>Orders</th><th>Revenue</th><th>Status</th></tr>
+          </thead>
+          <tbody id="shopPerformanceBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    "use strict";
+
+    // ---------- UTILS ----------
+    function toast(msg, type) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast show " + (type || "");
+      setTimeout(function () { el.className = "toast " + (type || ""); }, 2800);
+    }
+    function inr(n) { return "₹" + Number(n || 0).toLocaleString("en-IN"); }
+    function initials(name) {
+      if (!name) return "??";
+      var p = name.trim().split(" ");
+      return (p.length > 1 ? p[0][0] + p[1][0] : p[0][0]).toUpperCase();
+    }
+    function daysAgoISO(d) {
+      var dt = new Date(); dt.setDate(dt.getDate() - d);
+      return dt.toISOString();
+    }
+
+    // ---------- SESSION GUARD ----------
+    (function guard() {
+      var s = null;
+      try { s = JSON.parse(localStorage.getItem("kc_session")); } catch (e) {}
+      if (!s || s.role !== "admin") {
+        toast("Unauthorized. Redirecting to login...", "error");
+        setTimeout(function () { window.location.href = "../auth/login.html"; }, 1200);
+      }
+    })();
+
+    // ---------- DEMO SEED (only if empty) ----------
+    function seedIfEmpty() {
+      var shops = JSON.parse(localStorage.getItem("kc_shops") || "[]");
+      var users = JSON.parse(localStorage.getItem("kc_users") || "[]");
+      var orders = JSON.parse(localStorage.getItem("kc_orders") || "[]");
+
+      if (shops.length === 0) {
+        shops = [
+          { id: "shop_1", name: "Sharma Kirana Store", ownerId: "u_s1", address: "MG Road, Mumbai", status: "approved", createdAt: daysAgoISO(90) },
+          { id: "shop_2", name: "Gupta General Store", ownerId: "u_s2", address: "Andheri East, Mumbai", status: "approved", createdAt: daysAgoISO(75) },
+          { id: "shop_3", name: "Verma Supermart", ownerId: "u_s3", address: "Bandra, Mumbai", status: "approved", createdAt: daysAgoISO(60) },
+          { id: "shop_4", name: "Daily Needs Store", ownerId: "u_s4", address: "Powai, Mumbai", status: "approved", createdAt: daysAgoISO(45) },
+          { id: "shop_5", name: "Balaji General Store", ownerId: "u_s5", address: "Thane", status: "pending", createdAt: daysAgoISO(5) }
+        ];
+        localStorage.setItem("kc_shops", JSON.stringify(shops));
+      }
+
+      if (users.length === 0) {
+        users = [
+          { id: "u_s1", name: "Rajesh Kumar", mobile: "9876543211", role: "shopkeeper" },
+          { id: "u_s2", name: "Amit Gupta", mobile: "9123456789", role: "shopkeeper" },
+          { id: "u_s3", name: "Suresh Verma", mobile: "9988776655", role: "shopkeeper" },
+          { id: "u_s4", name: "Anita Sharma", mobile: "9876511223", role: "shopkeeper" },
+          { id: "u_s5", name: "Vijay Kumar", mobile: "9123499887", role: "shopkeeper" },
+          { id: "c1", name: "Ankit Pal", mobile: "9876543210", role: "customer" },
+          { id: "c2", name: "Priya Singh", mobile: "9988776655", role: "customer" }
+        ];
+        localStorage.setItem("kc_users", JSON.stringify(users));
+      }
+
+      if (orders.length === 0) {
+        var cats = ["Atta & Rice", "Oil & Ghee", "Dairy & Bread", "Snacks", "Beverages"];
+        var demoShops = ["shop_1", "shop_2", "shop_3", "shop_4"];
+        var list = [];
+        for (var i = 1; i <= 60; i++) {
+          var shop = demoShops[i % demoShops.length];
+          var days = Math.floor(Math.random() * 30);
+          list.push({
+            id: "ORD" + (1000 + i),
+            shopId: shop,
+            customerId: "c" + ((i % 2) + 1),
+            amount: 150 + Math.floor(Math.random() * 850),
+            category: cats[i % cats.length],
+            status: "delivered",
+            createdAt: daysAgoISO(days)
+          });
+        }
+        localStorage.setItem("kc_orders", JSON.stringify(list));
+      }
+    }
+
+    // ---------- STATE ----------
+    var state = { shops: [], users: [], orders: [], range: 30 };
+
+    function loadData() {
+      seedIfEmpty();
+      state.shops = JSON.parse(localStorage.getItem("kc_shops") || "[]");
+      state.users = JSON.parse(localStorage.getItem("kc_users") || "[]");
+      state.orders = JSON.parse(localStorage.getItem("kc_orders") || "[]");
+
+      // filter by range
+      if (state.range !== "all") {
+        var cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - Number(state.range));
+        state.orders = state.orders.filter(function (o) {
+          return new Date(o.createdAt) >= cutoff;
+        });
+      }
+    }
+
+    function userById(id) {
+      return state.users.find(function (u) { return u.id === id; }) || { name: "Unknown", mobile: "N/A" };
+    }
+    function shopById(id) {
+      return state.shops.find(function (s) { return s.id === id; }) || { name: "Unknown Shop", ownerId: null };
+    }
+
+    // ---------- RENDER STATS ----------
+    function renderStats() {
+      var revenue = state.orders.reduce(function (s, o) { return s + Number(o.amount || 0); }, 0);
+      var orders = state.orders.length;
+      var activeShops = state.shops.filter(function (s) { return s.status === "approved"; }).length;
+      var aov = orders > 0 ? Math.round(revenue / orders) : 0;
+
+      document.getElementById("statRevenue").textContent = inr(revenue);
+      document.getElementById("statOrders").textContent = orders.toLocaleString("en-IN");
+      document.getElementById("statShops").textContent = activeShops;
+      document.getElementById("statAOV").textContent = inr(aov);
+    }
+
+    // ---------- REVENUE TREND (bar chart) ----------
+    function renderRevenueTrend() {
+      var chart = document.getElementById("revenueChart");
+      var buckets = [];
+      var n = state.range === "all" ? 6 : (state.range <= 7 ? 7 : (state.range <= 30 ? 6 : 6));
+      var now = new Date();
+
+      if (state.range === "all") {
+        // last 6 months
+        for (var i = 5; i >= 0; i--) {
+          var d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          buckets.push({ label: d.toLocaleString("en-IN", { month: "short" }), total: 0 });
+        }
+        state.orders.forEach(function (o) {
+          var d = new Date(o.createdAt);
+          var diff = (now.getFullYear() - d.getFullYear()) * 12 + (now.getMonth() - d.getMonth());
+          if (diff >= 0 && diff < 6) buckets[5 - diff].total += Number(o.amount || 0);
+        });
+      } else if (state.range <= 7) {
+        // last 7 days daily
+        for (var j = 6; j >= 0; j--) {
+          var dt = new Date(); dt.setDate(dt.getDate() - j);
+          buckets.push({ label: dt.toLocaleString("en-IN", { weekday: "short" }), total: 0, day: dt.toDateString() });
+        }
+        state.orders.forEach(function (o) {
+          var ds = new Date(o.createdAt).toDateString();
+          var b = buckets.find(function (x) { return x.day === ds; });
+          if (b) b.total += Number(o.amount || 0);
+        });
+      } else {
+        // 30/90 days -> 6 buckets of 5/15 days
+        var step = state.range / 6;
+        for (var k = 5; k >= 0; k--) {
+          var start = new Date(); start.setDate(start.getDate() - Math.round((k + 1) * step));
+          var end = new Date(); end.setDate(end.getDate() - Math.round(k * step));
+          buckets.push({
+            label: start.toLocaleString("en-IN", { day: "numeric", month: "short" }),
+            total: 0, start: start, end: end
+          });
+        }
+        state.orders.forEach(function (o) {
+          var d = new Date(o.createdAt);
+          var b = buckets.find(function (x) { return d >= x.start && d < x.end; });
+          if (b) b.total += Number(o.amount || 0);
+        });
+      }
+
+      var max = Math.max.apply(null, buckets.map(function (b) { return b.total; })) || 1;
+      var html = "";
+      buckets.forEach(function (b) {
+        var h = Math.max(4, Math.round((b.total / max) * 100));
+        html += '<div class="bar-col">' +
+                  '<span class="bar-value">' + (b.total > 0 ? "₹" + Math.round(b.total / 1000) + "k" : "") + '</span>' +
+                  '<div class="bar" style="height:' + h + '%" title="' + inr(b.total) + '"></div>' +
+                  '<span class="bar-label">' + b.label + '</span>' +
+                '</div>';
+      });
+      chart.innerHTML = html;
+
+      document.getElementById("trendSub").textContent =
+        state.range === "all" ? "Last 6 months" :
+        state.range <= 7 ? "Last 7 days" :
+        "Last " + state.range + " days";
+    }
+
+    // ---------- TOP SHOPS ----------
+    function renderTopShops() {
+      var totals = {};
+      state.orders.forEach(function (o) {
+        totals[o.shopId] = (totals[o.shopId] || 0) + Number(o.amount || 0);
+      });
+      var arr = Object.keys(totals).map(function (id) {
+        return { id: id, name: shopById(id).name, total: totals[id] };
+      }).sort(function (a, b) { return b.total - a.total; }).slice(0, 5);
+
+      var list = document.getElementById("topShopsList");
+      if (arr.length === 0) {
+        list.innerHTML = '<div class="empty-state">No sales data for this period.</div>';
+        return;
+      }
+      var max = arr[0].total || 1;
+      var html = "";
+      arr.forEach(function (s) {
+        var pct = Math.round((s.total / max) * 100);
+        html += '<div class="top-row">' +
+                  '<div class="top-row-head"><strong>' + s.name + '</strong><span>' + inr(s.total) + '</span></div>' +
+                  '<div class="top-track"><div class="top-fill" style="width:' + pct + '%"></div></div>' +
+                '</div>';
+      });
+      list.innerHTML = html;
+    }
+
+    // ---------- DONUT (category-wise) ----------
+    var CAT_COLORS = ["#183153", "#B85E3C", "#EAB308", "#2f7d52", "#7c3aed", "#0891b2"];
+    function renderDonut() {
+      var byCat = {};
+      state.orders.forEach(function (o) {
+        var c = o.category || "Other";
+        byCat[c] = (byCat[c] || 0) + Number(o.amount || 0);
+      });
+      var arr = Object.keys(byCat).map(function (c) { return { cat: c, total: byCat[c] }; })
+        .sort(function (a, b) { return b.total - a.total; });
+      var total = arr.reduce(function (s, x) { return s + x.total; }, 0) || 1;
+
+      var svg = document.getElementById("donutChart");
+      var legend = document.getElementById("donutLegend");
+      var html = "";
+      var legendHtml = "";
+
+      // SVG donut using stroke-dasharray
+      var r = 15.9155;
+      var circumference = 2 * Math.PI * r;
+      var offset = 0;
+      arr.forEach(function (x, i) {
+        var pct = (x.total / total) * 100;
+        var len = (pct / 100) * circumference;
+        var color = CAT_COLORS[i % CAT_COLORS.length];
+        html += '<circle cx="21" cy="21" r="' + r + '" fill="transparent" ' +
+                'stroke="' + color + '" stroke-width="6" ' +
+                'stroke-dasharray="' + len + ' ' + (circumference - len) + '" ' +
+                'stroke-dashoffset="' + (-offset) + '" ' +
+                'transform="rotate(-90 21 21)"></circle>';
+        offset += len;
+        legendHtml += '<div class="legend-row">' +
+                        '<span class="legend-dot" style="background:' + color + '"></span>' +
+                        '<span class="lbl">' + x.cat + '</span>' +
+                        '<span class="val">' + Math.round(pct) + '%</span>' +
+                      '</div>';
+      });
+      svg.innerHTML = html;
+      legend.innerHTML = legendHtml || '<div class="empty-state" style="padding:10px;">No data</div>';
+    }
+
+    // ---------- RECENT ORDERS ----------
+    function renderRecentOrders() {
+      var tbody = document.getElementById("recentOrdersBody");
+      var recent = state.orders.slice().sort(function (a, b) {
+        return new Date(b.createdAt) - new Date(a.createdAt);
+      }).slice(0, 5);
+
+      if (recent.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4"><div class="empty-state">No orders in this period.</div></td></tr>';
+        return;
+      }
+      var html = "";
+      recent.forEach(function (o) {
+        var d = new Date(o.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+        html += '<tr>' +
+                  '<td class="mono">#' + (o.id || "").toString().slice(-6) + '</td>' +
+                  '<td>' + shopById(o.shopId).name + '</td>' +
+                  '<td class="green">' + inr(o.amount) + '</td>' +
+                  '<td class="mono">' + d + '</td>' +
+                '</tr>';
+      });
+      tbody.innerHTML = html;
+    }
+
+    // ---------- SHOP PERFORMANCE TABLE ----------
+    function renderShopPerformance() {
+      var tbody = document.getElementById("shopPerformanceBody");
+      var agg = {};
+      state.shops.forEach(function (s) {
+        agg[s.id] = { shop: s, orders: 0, revenue: 0 };
+      });
+      state.orders.forEach(function (o) {
+        if (agg[o.shopId]) {
+          agg[o.shopId].orders += 1;
+          agg[o.shopId].revenue += Number(o.amount || 0);
+        }
+      });
+      var rows = Object.keys(agg).map(function (k) { return agg[k]; })
+        .sort(function (a, b) { return b.revenue - a.revenue; });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5"><div class="empty-state">No shops yet.</div></td></tr>';
+        return;
+      }
+      var html = "";
+      rows.forEach(function (r) {
+        var owner = userById(r.shop.ownerId);
+        var statusCls = r.shop.status === "approved" ? "status-active" :
+                        r.shop.status === "pending" ? "status-pending" : "status-rejected";
+        var statusTxt = r.shop.status.charAt(0).toUpperCase() + r.shop.status.slice(1);
+        html += '<tr>' +
+                  '<td><div style="display:flex; align-items:center; gap:10px;">' +
+                    '<div class="avatar-circle" style="width:36px;height:36px;font-size:0.8rem;">' + initials(r.shop.name) + '</div>' +
+                    '<div><strong style="color:var(--navy);">' + r.shop.name + '</strong>' +
+                    '<div style="font-size:0.75rem;color:var(--muted);">' + (r.shop.address || "") + '</div></div>' +
+                  '</div></td>' +
+                  '<td>' + owner.name + '<div style="font-size:0.75rem;color:var(--muted);">' + (owner.mobile || "") + '</div></td>' +
+                  '<td class="bold">' + r.orders + '</td>' +
+                  '<td class="green">' + inr(r.revenue) + '</td>' +
+                  '<td><span class="status-badge ' + statusCls + '">' + statusTxt + '</span></td>' +
+                '</tr>';
+      });
+      tbody.innerHTML = html;
+    }
+
+    // ---------- CSS: status-badge fallback (agar global.css nahi hai) ----------
+    (function ensureBadgeStyle() {
+      var css = ".status-badge{padding:4px 10px;border-radius:20px;font-size:0.75rem;font-weight:700;}" +
+                ".status-active{background:var(--soft-green);color:#2f7d52;}" +
+                ".status-pending{background:var(--amber);color:#856404;}" +
+                ".status-rejected{background:var(--light-red);color:var(--terracotta);}";
+      var st = document.createElement("style");
+      st.textContent = css;
+      document.head.appendChild(st);
+    })();
+
+    // ---------- RENDER ALL ----------
+    function renderAll() {
+      loadData();
+      renderStats();
+      renderRevenueTrend();
+      renderTopShops();
+      renderDonut();
+      renderRecentOrders();
+      renderShopPerformance();
+    }
+
+    // ---------- EXPORT CSV ----------
+    function exportCSV() {
+      if (state.orders.length === 0) {
+        toast("No data to export", "error");
+        return;
+      }
+      var rows = [["Order ID", "Shop", "Customer", "Amount (INR)", "Category", "Status", "Date"]];
+      state.orders.forEach(function (o) {
+        rows.push([
+          o.id || "",
+          shopById(o.shopId).name,
+          userById(o.customerId).name,
+          o.amount || 0,
+          o.category || "",
+          o.status || "",
+          new Date(o.createdAt).toLocaleDateString("en-IN")
+        ]);
+      });
+      var csv = rows.map(function (r) {
+        return r.map(function (c) {
+          var s = String(c).replace(/"/g, '""');
+          return '"' + s + '"';
+        }).join(",");
+      }).join("\n");
+
+      var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "kirana-report-" + new Date().toISOString().slice(0, 10) + ".csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      toast("Report exported successfully", "success");
+    }
+
+    // ---------- EVENTS ----------
+    document.getElementById("rangeSelect").addEventListener("change", function (e) {
+      state.range = e.target.value === "all" ? "all" : Number(e.target.value);
+      renderAll();
+      toast("Filter applied", "success");
+    });
+    document.getElementById("exportBtn").addEventListener("click", exportCSV);
+    document.getElementById("logoutBtn").addEventListener("click", function () {
+      if (!confirm("Logout from Admin Panel?")) return;
+      localStorage.removeItem("kc_session");
+      window.location.href = "../auth/login.html";
+    });
+
+    // Mobile menu
+    var menuBtn = document.getElementById("menuBtn");
+    var sidebar = document.getElementById("sidebar");
+    var backdrop = document.getElementById("backdrop");
+    menuBtn.addEventListener("click", function () {
+      sidebar.classList.toggle("open");
+      backdrop.classList.toggle("show");
+    });
+    backdrop.addEventListener("click", function () {
+      sidebar.classList.remove("open");
+      backdrop.classList.remove("show");
+    });
+
+    // ---------- INIT ----------
+    document.addEventListener("DOMContentLoaded", renderAll);
+  </script>
+</body>
+</html>
